@@ -1,1391 +1,806 @@
-<!DOCTYPE html>
-<html class="dark" lang="ko">
-<head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>MoodTune AI | 감성 음악 추천</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-  tailwind.config = {
-    darkMode: "class",
-    theme: {
-      extend: {
-        colors: {
-          "primary": "#c3c0ff",
-          "on-primary": "#1d00a5",
-          "primary-container": "#4f46e5",
-          "on-primary-container": "#dad7ff",
-          "primary-fixed-dim": "#c3c0ff",
-          "secondary": "#bdc2ff",
-          "on-secondary": "#131e8c",
-          "secondary-container": "#2f3aa3",
-          "on-secondary-container": "#a8afff",
-          "tertiary": "#ddb8ff",
-          "tertiary-container": "#7d42b6",
-          "on-tertiary-container": "#ebd1ff",
-          "surface": "#0b1326",
-          "surface-dim": "#0b1326",
-          "surface-bright": "#31394d",
-          "surface-container-lowest": "#060e20",
-          "surface-container-low": "#131b2e",
-          "surface-container": "#171f33",
-          "surface-container-high": "#222a3d",
-          "surface-container-highest": "#2d3449",
-          "surface-variant": "#2d3449",
-          "surface-card": "#1E293B",
-          "surface-glass": "rgba(30,41,59,0.7)",
-          "on-surface": "#dae2fd",
-          "on-surface-variant": "#c7c4d8",
-          "background": "#0b1326",
-          "on-background": "#dae2fd",
-          "outline": "#918fa1",
-          "outline-variant": "#464555",
-          "error": "#ffb4ab",
-          "on-error": "#690005",
-          "inverse-primary": "#4d44e3",
-          "glow-indigo": "rgba(79,70,229,0.4)",
-          "text-primary": "#F8FAFC",
-          "text-secondary": "#94A3B8",
-        },
-        borderRadius: {
-          "DEFAULT": "0.25rem",
-          "lg": "0.5rem",
-          "xl": "0.75rem",
-          "2xl": "1rem",
-          "3xl": "1.5rem",
-          "full": "9999px"
-        },
-        spacing: {
-          "stack-sm": "8px",
-          "stack-md": "16px",
-          "stack-lg": "32px",
-          "gutter": "24px",
-          "margin-mobile": "16px",
-          "section-gap": "64px",
-          "container-max": "1200px",
-        },
-        fontSize: {
-          "headline-xl": ["40px", {lineHeight:"48px", letterSpacing:"-0.02em", fontWeight:"700"}],
-          "headline-lg": ["32px", {lineHeight:"40px", letterSpacing:"-0.01em", fontWeight:"600"}],
-          "headline-lg-mobile": ["24px", {lineHeight:"32px", fontWeight:"600"}],
-          "body-lg": ["18px", {lineHeight:"28px", fontWeight:"400"}],
-          "body-md": ["16px", {lineHeight:"24px", fontWeight:"400"}],
-          "label-md": ["14px", {lineHeight:"20px", letterSpacing:"0.02em", fontWeight:"500"}],
-          "label-sm": ["12px", {lineHeight:"16px", letterSpacing:"0.05em", fontWeight:"600"}],
-        }
-      }
+<!doctype html>
+<title>Gemini Chat</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --bg:         #0C0E1A;
+    --surface:    #13162A;
+    --surface-2:  #1A1E35;
+    --border:     #1E2240;
+    --border-2:   #2A2F55;
+    --accent:     #00C9A7;
+    --accent-dim: #00C9A715;
+    --accent-mid: #00C9A730;
+    --text:       #DDE1F0;
+    --text-2:     #8891B0;
+    --text-3:     #4A5270;
+    --user-bg:    #0E2234;
+    --user-border:#1A4060;
+    --error:      #FF6B6B;
+    --error-dim:  #FF6B6B15;
+    --radius:     12px;
+    --radius-sm:  8px;
+    --radius-lg:  16px;
+    --font-ui:    -apple-system, 'Segoe UI', system-ui, sans-serif;
+    --font-mono:  'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg:         #F0F2FA;
+      --surface:    #FFFFFF;
+      --surface-2:  #F5F7FF;
+      --border:     #DDE1F0;
+      --border-2:   #C8CEEA;
+      --accent:     #00A88C;
+      --accent-dim: #00A88C12;
+      --accent-mid: #00A88C25;
+      --text:       #1A1E35;
+      --text-2:     #5A6380;
+      --text-3:     #9AA0BC;
+      --user-bg:    #E8F5F2;
+      --user-border:#B8E0D8;
+      --error:      #D44;
+      --error-dim:  #DD444415;
     }
   }
-</script>
-<style>
-  * { box-sizing: border-box; }
-  body { background-color: #0b1326; color: #dae2fd; font-family: 'Inter', 'Pretendard', sans-serif; overflow-x: hidden; }
 
-  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-  .fill-icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-
-  .glass-card {
-    background: rgba(30,41,59,0.7);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.1);
+  :root[data-theme="dark"] {
+    --bg:         #0C0E1A;
+    --surface:    #13162A;
+    --surface-2:  #1A1E35;
+    --border:     #1E2240;
+    --border-2:   #2A2F55;
+    --accent:     #00C9A7;
+    --accent-dim: #00C9A715;
+    --accent-mid: #00C9A730;
+    --text:       #DDE1F0;
+    --text-2:     #8891B0;
+    --text-3:     #4A5270;
+    --user-bg:    #0E2234;
+    --user-border:#1A4060;
+    --error:      #FF6B6B;
+    --error-dim:  #FF6B6B15;
   }
-  .glass-modal {
-    background: rgba(17,24,48,0.92);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255,255,255,0.12);
+
+  :root[data-theme="light"] {
+    --bg:         #F0F2FA;
+    --surface:    #FFFFFF;
+    --surface-2:  #F5F7FF;
+    --border:     #DDE1F0;
+    --border-2:   #C8CEEA;
+    --accent:     #00A88C;
+    --accent-dim: #00A88C12;
+    --accent-mid: #00A88C25;
+    --text:       #1A1E35;
+    --text-2:     #5A6380;
+    --text-3:     #9AA0BC;
+    --user-bg:    #E8F5F2;
+    --user-border:#B8E0D8;
+    --error:      #D44;
+    --error-dim:  #DD444415;
   }
 
-  .progress-gradient { background: linear-gradient(90deg, #4f46e5 0%, #7d42b6 100%); }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  .blob {
-    position: fixed;
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .header-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .header-info { flex: 1; min-width: 0; }
+
+  .header-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .model-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-mid);
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-top: 1px;
+    letter-spacing: 0.02em;
+  }
+
+  .model-badge::before {
+    content: '';
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
-    filter: blur(100px);
-    pointer-events: none;
-    z-index: 0;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
   }
 
-  /* Animations */
-  @keyframes fadeInUp   { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
-  @keyframes fadeInDown { from { opacity:0; transform:translateY(-16px); } to { opacity:1; transform:translateY(0); } }
-  @keyframes fadeOut    { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-20px); } }
-  @keyframes float      { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
-  @keyframes spin       { to { transform:rotate(360deg); } }
-  @keyframes pulse-glow { 0%,100% { box-shadow:0 0 20px rgba(79,70,229,0.3); } 50% { box-shadow:0 0 40px rgba(79,70,229,0.6); } }
-  @keyframes wave       { 0%,100%{transform:scaleY(0.5)} 50%{transform:scaleY(1)} }
-
-  .animate-fade-in-up   { animation: fadeInUp   0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
-  .animate-fade-in-down { animation: fadeInDown 0.4s cubic-bezier(0.16,1,0.3,1) forwards; }
-  .animate-float        { animation: float 5s ease-in-out infinite; }
-  .animate-spin-slow    { animation: spin 2s linear infinite; }
-  .animate-pulse-glow   { animation: pulse-glow 2s ease-in-out infinite; }
-
-  /* Option chip selected state */
-  .option-chip { transition: all 0.2s ease; cursor: pointer; }
-  .option-chip.selected {
-    background: rgba(79,70,229,0.25) !important;
-    border-color: #c3c0ff !important;
-    box-shadow: 0 0 16px rgba(79,70,229,0.35);
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
   }
-  .option-chip.selected .chip-icon {
-    background: #4f46e5;
-    color: #ffffff;
+
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
-  .option-chip.selected .chip-text { color: #c3c0ff; }
 
-  /* Glow hover */
-  .glow-hover:hover { box-shadow: 0 0 24px rgba(79,70,229,0.35); }
-
-  /* Page sections */
-  .page { display: none; }
-  .page.active { display: flex; }
-
-  /* Input mask */
-  input[type="password"]:not(:placeholder-shown) { letter-spacing: 0.2em; }
-
-  /* Slider */
-  input[type=range] { -webkit-appearance:none; appearance:none; height:6px; border-radius:9999px; background: #222a3d; outline:none; }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance:none; appearance:none;
-    width:22px; height:22px; border-radius:50%;
-    background: linear-gradient(135deg,#4f46e5,#7d42b6);
-    cursor:pointer; box-shadow:0 0 10px rgba(79,70,229,0.5);
-    border:2px solid rgba(255,255,255,0.2);
-    transition: transform 0.15s;
+  .btn-icon:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border-2);
   }
-  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
 
-  /* Wave bars (loading) */
-  .wave-bar { width:5px; border-radius:9999px; background:linear-gradient(180deg,#4f46e5,#7d42b6); animation: wave 1s ease-in-out infinite; }
-  .wave-bar:nth-child(2) { animation-delay:0.1s; }
-  .wave-bar:nth-child(3) { animation-delay:0.2s; }
-  .wave-bar:nth-child(4) { animation-delay:0.3s; }
-  .wave-bar:nth-child(5) { animation-delay:0.4s; }
+  /* ── Messages ── */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    scroll-behavior: smooth;
+  }
 
-  /* Result card reveal */
-  .result-card { opacity:0; transform:translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
-  .result-card.revealed { opacity:1; transform:translateY(0); }
+  .messages::-webkit-scrollbar { width: 5px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; }
 
-  /* Textarea */
-  textarea { resize:none; }
-  textarea:focus { outline:none; border-color:#4f46e5; box-shadow:0 0 0 3px rgba(79,70,229,0.2); }
+  /* Welcome state */
+  .welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    padding: 40px 20px;
+    color: var(--text-2);
+  }
 
-  /* API key input focus */
-  .api-input:focus { border-color:#4f46e5 !important; box-shadow:0 0 0 3px rgba(79,70,229,0.2); }
+  .welcome-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width:6px; }
-  ::-webkit-scrollbar-track { background:#0b1326; }
-  ::-webkit-scrollbar-thumb { background:#2d3449; border-radius:9999px; }
+  .welcome h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
 
-  /* Song detail modal */
-  .song-modal-backdrop { background:rgba(6,14,32,0.85); backdrop-filter:blur(10px); }
+  .welcome p {
+    font-size: 14px;
+    max-width: 320px;
+    line-height: 1.6;
+  }
 
-  /* Artist drawer slide-in */
-  @keyframes slideInRight { from { transform:translateX(100%); opacity:0; } to { transform:translateX(0); opacity:1; } }
-  @keyframes slideOutRight { from { transform:translateX(0); opacity:1; } to { transform:translateX(100%); opacity:0; } }
-  .drawer-enter { animation: slideInRight 0.35s cubic-bezier(0.16,1,0.3,1) forwards; }
-  .drawer-exit  { animation: slideOutRight 0.3s cubic-bezier(0.7,0,1,0.6) forwards; }
+  .suggestion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+    width: 100%;
+    max-width: 500px;
+  }
 
-  /* Song card clickable */
-  .song-clickable { cursor:pointer; }
-  .song-clickable:hover { border-color:rgba(195,192,255,0.35) !important; }
-  .artist-link { cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:color 0.2s; }
-  .artist-link:hover { color:#c3c0ff !important; }
-  .artist-link:hover .artist-arrow { opacity:1; transform:translateX(2px); }
-  .artist-arrow { opacity:0; transition:opacity 0.2s, transform 0.2s; font-size:14px; }
+  .suggestion {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
 
-  /* YouTube embed placeholder */
-  .yt-placeholder { background:linear-gradient(135deg,rgba(79,70,229,0.2),rgba(125,66,182,0.15)); }
+  .suggestion:hover {
+    background: var(--surface-2);
+    border-color: var(--border-2);
+    color: var(--text);
+  }
 
-  /* Artist more songs skeleton */
-  .skeleton { background:linear-gradient(90deg,#131b2e 25%,#1e2a42 50%,#131b2e 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; }
-  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  /* Message bubbles */
+  .message {
+    display: flex;
+    gap: 12px;
+    animation: msgIn 0.2s ease-out both;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .message { animation: none; }
+  }
+
+  .message.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .message.user .avatar {
+    background: var(--user-bg);
+    border: 1px solid var(--user-border);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .message.assistant .avatar {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-mid);
+  }
+
+  .bubble {
+    max-width: min(72%, 560px);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+
+  .message.user .bubble {
+    background: var(--user-bg);
+    border: 1px solid var(--user-border);
+    border-top-right-radius: 4px;
+    color: var(--text);
+  }
+
+  .message.assistant .bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--text);
+  }
+
+  .bubble p { margin-bottom: 10px; }
+  .bubble p:last-child { margin-bottom: 0; }
+  .bubble strong { font-weight: 600; }
+  .bubble em { font-style: italic; }
+
+  .bubble code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  .bubble pre {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+
+  .bubble pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .bubble ul, .bubble ol { padding-left: 20px; margin-bottom: 10px; }
+  .bubble li { margin-bottom: 4px; }
+
+  .bubble h1, .bubble h2, .bubble h3 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+    margin-top: 14px;
+    color: var(--text);
+  }
+
+  .bubble h1:first-child,
+  .bubble h2:first-child,
+  .bubble h3:first-child { margin-top: 0; }
+
+  .bubble h1 { font-size: 18px; }
+  .bubble h2 { font-size: 16px; }
+  .bubble h3 { font-size: 14.5px; }
+
+  .bubble blockquote {
+    border-left: 3px solid var(--accent-mid);
+    padding-left: 12px;
+    color: var(--text-2);
+    margin: 10px 0;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    animation: blink 0.7s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .bubble.error {
+    background: var(--error-dim);
+    border-color: var(--error);
+    color: var(--error);
+    font-size: 13.5px;
+  }
+
+  /* ── Composer ── */
+  .composer-wrap {
+    padding: 14px 20px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .composer {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius);
+    padding: 10px 10px 10px 16px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .composer:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+
+  .composer-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 14.5px;
+    line-height: 1.55;
+    resize: none;
+    max-height: 180px;
+    min-height: 24px;
+  }
+
+  .composer-input::placeholder { color: var(--text-3); }
+
+  .send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    border: none;
+    background: var(--accent);
+    color: #001A14;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .send-btn:hover:not(:disabled) { opacity: 0.85; }
+  .send-btn:active:not(:disabled) { transform: scale(0.93); }
+  .send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .send-btn.stop { background: var(--error); color: white; }
+
+  .composer-hint {
+    font-size: 11.5px;
+    color: var(--text-3);
+    margin-top: 8px;
+    text-align: center;
+    font-family: var(--font-mono);
+  }
 </style>
-</head>
-<body class="min-h-screen">
 
-<!-- Background Blobs -->
-<div class="blob w-[600px] h-[600px] top-[-100px] left-[-150px]" style="background:radial-gradient(circle,rgba(79,70,229,0.18) 0%,transparent 70%)"></div>
-<div class="blob w-[500px] h-[500px] bottom-[-100px] right-[-100px]" style="background:radial-gradient(circle,rgba(125,66,182,0.15) 0%,transparent 70%)"></div>
+<div class="app">
 
-<!-- ===================== HEADER ===================== -->
-<header class="fixed top-0 w-full z-50 glass-card border-b border-white/10">
-  <div class="flex justify-between items-center px-6 py-4 max-w-6xl mx-auto">
-    <button onclick="goHome()" class="text-2xl font-bold text-primary tracking-tight hover:opacity-80 transition-opacity">MoodTune</button>
-    <div class="flex items-center gap-3">
-      <button onclick="openApiModal()" aria-label="API Key 설정"
-        class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-on-surface-variant hover:text-primary hover:bg-white/5 transition-all text-sm font-medium">
-        <span class="material-symbols-outlined text-[20px]">key</span>
-        <span class="hidden sm:inline">API Key</span>
+  <header class="header">
+    <div class="header-logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L2 7l10 5 10-5-10-5z" fill="var(--accent)" opacity="0.9"/>
+        <path d="M2 17l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        <path d="M2 12l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="header-info">
+      <div class="header-title">Gemini Chat</div>
+      <div class="model-badge">gemini-2.5-flash</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" id="themeBtn" title="테마 전환" aria-label="테마 전환">
+        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg id="themeIconMoon" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <button class="btn-icon" id="clearBtn" title="대화 초기화" aria-label="대화 초기화">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+          <path d="M9 6V4h6v2"/>
+        </svg>
       </button>
     </div>
+  </header>
+
+  <div class="messages" id="messages">
+    <div class="welcome" id="welcome">
+      <div class="welcome-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" fill="var(--accent)" opacity="0.9"/>
+          <path d="M2 17l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <path d="M2 12l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>무엇이든 물어보세요</h2>
+      <p>Gemini 2.5 Flash 모델과 대화를 시작하세요. 질문, 요약, 코드 작성 모두 가능합니다.</p>
+      <div class="suggestion-grid">
+        <button class="suggestion" data-text="Python으로 간단한 웹 스크래퍼를 만드는 방법을 설명해줘">Python 웹 스크래퍼 만들기</button>
+        <button class="suggestion" data-text="오늘 할 일 목록을 효율적으로 관리하는 방법을 알려줘">할 일 관리 전략 추천</button>
+        <button class="suggestion" data-text="우주의 크기에 대해 쉽게 설명해줘">우주의 크기 쉽게 설명</button>
+        <button class="suggestion" data-text="SQL과 NoSQL 데이터베이스의 차이점을 비교해줘">SQL vs NoSQL 비교</button>
+      </div>
+    </div>
   </div>
-</header>
 
-<!-- ===================== PAGE: LANDING ===================== -->
-<div id="page-landing" class="page active flex-col items-center min-h-screen pt-20" style="position:relative;z-index:1;">
-  <!-- Hero -->
-  <section class="relative px-6 py-20 max-w-5xl mx-auto w-full flex flex-col items-center text-center">
-    <div class="animate-float mb-8">
-      <div class="w-24 h-24 rounded-3xl flex items-center justify-center shadow-2xl"
-           style="background:linear-gradient(135deg,#4f46e5,#7d42b6);box-shadow:0 0 40px rgba(79,70,229,0.4);">
-        <span class="material-symbols-outlined text-[48px] text-white fill-icon">equalizer</span>
-      </div>
-    </div>
-    <h1 class="text-4xl md:text-6xl font-bold text-white mb-5 leading-tight tracking-tight" style="letter-spacing:-0.02em;">
-      지금 이 순간,<br>당신의 <span class="text-transparent bg-clip-text" style="background-image:linear-gradient(90deg,#c3c0ff,#ddb8ff);">감성에 맞는 음악</span>
-    </h1>
-    <p class="text-lg text-text-secondary max-w-xl mb-10 leading-relaxed">
-      몇 가지 간단한 질문에 답하면 AI가 지금 이 순간 딱 맞는 노래 5곡을 추천해 드립니다.
-    </p>
-    <div class="flex flex-col sm:flex-row gap-4">
-      <button onclick="startSurvey()"
-        class="px-9 py-4 text-on-primary font-semibold rounded-xl transition-all active:scale-95 glow-hover"
-        style="background:linear-gradient(135deg,#4f46e5,#7d42b6);box-shadow:0 4px 24px rgba(79,70,229,0.4);">
-        설문 시작하기
-      </button>
-      <button onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})"
-        class="px-9 py-4 glass-card text-primary font-semibold rounded-xl hover:bg-white/5 transition-all active:scale-95 border border-primary/30">
-        어떻게 작동하나요?
-      </button>
-    </div>
-  </section>
-
-  <!-- How it works -->
-  <section id="how-it-works" class="px-6 py-16 max-w-5xl mx-auto w-full">
-    <div class="text-center mb-12">
-      <h2 class="text-3xl font-semibold text-white mb-3">어떻게 작동하나요?</h2>
-      <p class="text-text-secondary">감정에서 주파수까지, 단 세 단계.</p>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="glass-card p-8 rounded-3xl flex flex-col gap-4 group hover:-translate-y-1 transition-transform">
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary" style="background:rgba(195,192,255,0.1);">
-          <span class="material-symbols-outlined">psychology</span>
-        </div>
-        <h3 class="text-xl font-semibold text-white">감정 파악</h3>
-        <p class="text-text-secondary text-sm leading-relaxed">지금 기분, 상황, 취향을 7가지 질문으로 정밀하게 파악합니다.</p>
-      </div>
-      <div class="glass-card p-8 rounded-3xl flex flex-col gap-4 group hover:-translate-y-1 transition-transform border-primary/20 md:scale-105" style="background:rgba(30,41,59,0.85);">
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary" style="background:rgba(195,192,255,0.1);">
-          <span class="material-symbols-outlined">auto_awesome</span>
-        </div>
-        <h3 class="text-xl font-semibold text-white">AI 분석</h3>
-        <p class="text-text-secondary text-sm leading-relaxed">GPT-4o-mini가 응답을 분석해 음악적으로 딱 맞는 트랙을 선별합니다.</p>
-      </div>
-      <div class="glass-card p-8 rounded-3xl flex flex-col gap-4 group hover:-translate-y-1 transition-transform">
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary" style="background:rgba(195,192,255,0.1);">
-          <span class="material-symbols-outlined">music_note</span>
-        </div>
-        <h3 class="text-xl font-semibold text-white">맞춤 추천</h3>
-        <p class="text-text-secondary text-sm leading-relaxed">곡명, 아티스트, 추천 이유와 함께 YouTube 검색 링크를 바로 제공합니다.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA Banner -->
-  <section class="px-6 pb-20 max-w-5xl mx-auto w-full">
-    <div class="relative overflow-hidden rounded-3xl glass-card p-12 text-center" style="border-color:rgba(79,70,229,0.3);">
-      <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(ellipse at center,rgba(79,70,229,0.15) 0%,transparent 70%)"></div>
-      <h2 class="text-3xl font-bold text-white mb-3 relative z-10">지금 바로 시작해보세요</h2>
-      <p class="text-text-secondary mb-8 relative z-10">단 2분이면 오늘의 사운드트랙을 찾을 수 있어요.</p>
-      <button onclick="startSurvey()" class="relative z-10 px-10 py-4 text-white font-semibold rounded-full transition-all active:scale-95 glow-hover"
-        style="background:linear-gradient(135deg,#4f46e5,#7d42b6);box-shadow:0 4px 24px rgba(79,70,229,0.4);">
-        경험 시작하기
+  <div class="composer-wrap">
+    <div class="composer">
+      <textarea
+        class="composer-input"
+        id="composerInput"
+        placeholder="메시지를 입력하세요…"
+        rows="1"
+        aria-label="메시지 입력"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" disabled aria-label="전송">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
       </button>
     </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="w-full border-t border-white/5" style="background:#060e20;">
-    <div class="flex flex-col md:flex-row justify-between items-center px-6 py-8 max-w-5xl mx-auto gap-4">
-      <div>
-        <div class="text-xl font-bold text-primary">MoodTune</div>
-        <p class="text-xs text-outline-variant mt-1">© 2025 MoodTune AI. Elevating discovery.</p>
-      </div>
-      <div class="flex gap-6 text-xs text-outline-variant">
-        <a href="#" class="hover:text-tertiary transition-colors">Privacy Policy</a>
-        <a href="#" class="hover:text-tertiary transition-colors">Terms of Service</a>
-        <a href="#" class="hover:text-tertiary transition-colors">Contact</a>
-      </div>
-    </div>
-  </footer>
-</div>
-
-<!-- ===================== PAGE: SURVEY ===================== -->
-<div id="page-survey" class="page flex-col items-center min-h-screen pt-24 pb-20 px-4" style="position:relative;z-index:1;">
-  <!-- Progress Bar -->
-  <div class="w-full max-w-lg mb-8">
-    <div class="flex justify-between items-end mb-2">
-      <span class="text-xs font-semibold text-secondary uppercase tracking-widest">감성 여정</span>
-      <span id="progress-label" class="text-sm font-bold text-primary">1 / 7</span>
-    </div>
-    <div class="h-1.5 w-full rounded-full overflow-hidden" style="background:#222a3d;">
-      <div id="progress-bar" class="h-full progress-gradient transition-all duration-700 ease-in-out" style="width:14.28%;"></div>
-    </div>
+    <div class="composer-hint">Enter↵ 전송 &nbsp;·&nbsp; Shift+Enter 줄바꿈</div>
   </div>
 
-  <!-- Question Card -->
-  <div id="question-card" class="w-full max-w-lg animate-fade-in-up">
-    <!-- filled by JS -->
-  </div>
-</div>
-
-<!-- ===================== PAGE: LOADING ===================== -->
-<div id="page-loading" class="page flex-col items-center justify-center min-h-screen gap-8" style="position:relative;z-index:1;">
-  <div class="animate-pulse-glow w-24 h-24 rounded-3xl flex items-center justify-center"
-       style="background:linear-gradient(135deg,#4f46e5,#7d42b6);">
-    <span class="material-symbols-outlined text-[48px] text-white fill-icon">music_note</span>
-  </div>
-  <!-- Wave bars -->
-  <div class="flex items-end gap-1.5 h-12">
-    <div class="wave-bar h-4"></div>
-    <div class="wave-bar h-8"></div>
-    <div class="wave-bar h-12"></div>
-    <div class="wave-bar h-8"></div>
-    <div class="wave-bar h-4"></div>
-  </div>
-  <div class="text-center">
-    <h2 class="text-2xl font-semibold text-white mb-2">AI가 노래를 찾고 있어요</h2>
-    <p id="loading-msg" class="text-text-secondary text-sm">당신의 감성을 분석하는 중입니다...</p>
-  </div>
-</div>
-
-<!-- ===================== PAGE: RESULTS ===================== -->
-<div id="page-results" class="page flex-col items-start min-h-screen pt-24 pb-32 px-4 max-w-5xl mx-auto w-full" style="position:relative;z-index:1;margin-left:auto;margin-right:auto;">
-  <div class="mb-8 w-full animate-fade-in-up">
-    <h2 class="text-3xl md:text-5xl font-bold text-white mb-2" style="letter-spacing:-0.02em;">당신의 사운드스케이프</h2>
-    <p id="results-subtitle" class="text-text-secondary text-lg">AI가 당신만을 위해 큐레이션한 5곡입니다.</p>
-  </div>
-
-  <!-- Results Grid -->
-  <div id="results-grid" class="w-full grid grid-cols-1 md:grid-cols-3 gap-5 mb-16">
-    <!-- filled by JS -->
-  </div>
-
-  <!-- Sticky Bottom Actions -->
-  <div class="fixed bottom-6 left-0 right-0 flex justify-center z-40 px-4">
-    <div class="glass-card px-6 py-3 rounded-full flex gap-3 shadow-2xl" style="border-color:rgba(79,70,229,0.3);">
-      <button onclick="reRecommend()"
-        class="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold text-white transition-all active:scale-95 glow-hover"
-        style="background:linear-gradient(135deg,#4f46e5,#7d42b6);">
-        <span class="material-symbols-outlined text-[18px]">refresh</span>
-        다시 추천
-      </button>
-      <button onclick="retakeSurvey()"
-        class="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold text-white/90 border border-white/10 hover:bg-surface-container-high transition-all active:scale-95"
-        style="background:#222a3d;">
-        <span class="material-symbols-outlined text-[18px]">rebase_edit</span>
-        설문 다시
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== API KEY MODAL ===================== -->
-<div id="api-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="display:none!important;">
-  <div class="absolute inset-0" style="background:rgba(6,14,32,0.8);backdrop-filter:blur(8px);" onclick="closeApiModal()"></div>
-  <div class="relative glass-modal rounded-3xl p-8 w-full max-w-md animate-fade-in-down" style="z-index:101;">
-    <div class="flex items-center gap-3 mb-6">
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(79,70,229,0.2);">
-        <span class="material-symbols-outlined text-primary">key</span>
-      </div>
-      <h3 class="text-xl font-semibold text-white">OpenAI API Key 설정</h3>
-    </div>
-
-    <p class="text-sm text-text-secondary mb-5 leading-relaxed">
-      API Key는 브라우저 로컬스토리지에만 저장되며 서버로 전송되지 않습니다.<br>
-      <a href="https://platform.openai.com/api-keys" target="_blank" class="text-primary hover:underline">OpenAI 대시보드</a>에서 키를 발급받으세요.
-    </p>
-
-    <div class="relative mb-5">
-      <input id="api-key-input" type="password" placeholder="sk-..." autocomplete="off"
-        class="api-input w-full px-4 py-3 pr-12 rounded-xl text-sm font-mono text-white border transition-all"
-        style="background:#131b2e;border-color:#464555;"/>
-      <button onclick="toggleApiKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors">
-        <span id="eye-icon" class="material-symbols-outlined text-[20px]">visibility</span>
-      </button>
-    </div>
-
-    <div id="api-key-status" class="hidden mb-4 px-4 py-2.5 rounded-xl text-sm flex items-center gap-2"></div>
-
-    <div class="flex gap-3">
-      <button onclick="saveApiKey()" class="flex-1 py-3 rounded-xl text-sm font-semibold text-white transition-all active:scale-95 glow-hover"
-        style="background:linear-gradient(135deg,#4f46e5,#7d42b6);">
-        저장하기
-      </button>
-      <button onclick="closeApiModal()" class="px-5 py-3 rounded-xl text-sm font-medium text-on-surface-variant hover:text-white border border-white/10 hover:bg-white/5 transition-all">
-        닫기
-      </button>
-    </div>
-
-    <p class="text-xs text-outline mt-4 text-center">API Key는 이 기기에만 저장됩니다.</p>
-  </div>
-</div>
-
-<!-- ===================== SONG DETAIL MODAL ===================== -->
-<div id="song-modal" class="fixed inset-0 z-[110] flex items-center justify-center p-4" style="display:none!important;">
-  <div class="song-modal-backdrop absolute inset-0" onclick="closeSongModal()"></div>
-  <div class="relative glass-modal rounded-3xl w-full max-w-lg animate-fade-in-down overflow-hidden" style="z-index:111;">
-    <!-- 상단 그라데이션 배경 -->
-    <div id="song-modal-bg" class="absolute inset-0 opacity-20 pointer-events-none" style="background:linear-gradient(135deg,#4f46e5,#7d42b6);"></div>
-
-    <div class="relative z-10 p-7">
-      <!-- 닫기 -->
-      <button onclick="closeSongModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-white hover:bg-white/10 transition-all">
-        <span class="material-symbols-outlined text-[20px]">close</span>
-      </button>
-
-      <!-- 곡 정보 -->
-      <div class="flex items-start gap-4 mb-6 pr-8">
-        <div id="song-modal-icon" class="w-16 h-16 rounded-2xl flex-shrink-0 flex items-center justify-center"
-             style="background:linear-gradient(135deg,#4f46e5,#7d42b6);">
-          <span class="material-symbols-outlined text-[32px] text-white fill-icon">music_note</span>
-        </div>
-        <div>
-          <h3 id="song-modal-title" class="text-2xl font-bold text-white mb-1" style="letter-spacing:-0.01em;"></h3>
-          <button id="song-modal-artist" onclick="" class="artist-link text-secondary text-base font-medium">
-            <span class="artist-name"></span>
-            <span class="material-symbols-outlined artist-arrow">arrow_forward</span>
-          </button>
-          <div id="song-modal-genre" class="mt-2"></div>
-        </div>
-      </div>
-
-      <!-- 추천 이유 -->
-      <div id="song-modal-reason" class="p-4 rounded-xl mb-6" style="background:rgba(79,70,229,0.12);border:1px solid rgba(195,192,255,0.15);">
-        <p class="text-sm text-primary-fixed-dim leading-relaxed"></p>
-      </div>
-
-      <!-- YouTube 미리보기 영역 -->
-      <div class="rounded-2xl overflow-hidden mb-5 yt-placeholder" style="aspect-ratio:16/9;position:relative;">
-        <iframe id="song-modal-iframe" style="width:100%;height:100%;border:none;display:none;" allowfullscreen
-          allow="autoplay; encrypted-media"></iframe>
-        <div id="yt-cover" class="absolute inset-0 flex flex-col items-center justify-center gap-3 cursor-pointer" onclick="loadYoutubeEmbed()">
-          <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background:rgba(255,0,0,0.9);">
-            <span class="material-symbols-outlined text-[36px] text-white fill-icon">play_arrow</span>
-          </div>
-          <p class="text-sm text-white/70">클릭하면 YouTube 검색 결과로 이동합니다</p>
-          <p id="yt-cover-title" class="text-xs text-white/40 text-center px-4"></p>
-        </div>
-      </div>
-
-      <!-- 스트리밍 링크 버튼들 -->
-      <div class="grid grid-cols-2 gap-3">
-        <a id="link-youtube" href="#" target="_blank"
-          class="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white transition-all active:scale-95 hover:opacity-90"
-          style="background:#FF0000;">
-          <span class="material-symbols-outlined text-[18px] fill-icon">smart_display</span>
-          YouTube
-        </a>
-        <a id="link-ytmusic" href="#" target="_blank"
-          class="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white transition-all active:scale-95 hover:opacity-90"
-          style="background:#212121;">
-          <span class="material-symbols-outlined text-[18px] fill-icon">headphones</span>
-          YouTube Music
-        </a>
-        <a id="link-spotify" href="#" target="_blank"
-          class="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white transition-all active:scale-95 hover:opacity-90"
-          style="background:#1DB954;">
-          <span class="material-symbols-outlined text-[18px] fill-icon">library_music</span>
-          Spotify 검색
-        </a>
-        <a id="link-melon" href="#" target="_blank"
-          class="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white transition-all active:scale-95 hover:opacity-90"
-          style="background:#00C73C;">
-          <span class="material-symbols-outlined text-[18px] fill-icon">music_note</span>
-          멜론 검색
-        </a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== ARTIST DRAWER ===================== -->
-<div id="artist-drawer" class="fixed inset-0 z-[120] flex" style="display:none!important;">
-  <div class="absolute inset-0" style="background:rgba(6,14,32,0.6);backdrop-filter:blur(4px);" onclick="closeArtistDrawer()"></div>
-  <div id="artist-drawer-panel"
-    class="relative ml-auto w-full max-w-sm h-full overflow-y-auto drawer-enter"
-    style="background:#0d1628;border-left:1px solid rgba(255,255,255,0.1);z-index:121;">
-
-    <!-- 헤더 -->
-    <div class="sticky top-0 z-10 px-6 py-5 flex items-center justify-between border-b border-white/10"
-         style="background:rgba(13,22,40,0.95);backdrop-filter:blur(12px);">
-      <div>
-        <p class="text-xs text-primary font-semibold uppercase tracking-widest mb-1">아티스트</p>
-        <h3 id="drawer-artist-name" class="text-xl font-bold text-white"></h3>
-      </div>
-      <button onclick="closeArtistDrawer()" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-white hover:bg-white/10 transition-all">
-        <span class="material-symbols-outlined text-[20px]">close</span>
-      </button>
-    </div>
-
-    <!-- 아티스트 소개 배너 -->
-    <div class="mx-5 mt-5 p-4 rounded-2xl mb-5" style="background:linear-gradient(135deg,rgba(79,70,229,0.2),rgba(125,66,182,0.15));border:1px solid rgba(195,192,255,0.15);">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#4f46e5,#7d42b6);">
-          <span class="material-symbols-outlined text-[24px] text-white fill-icon">person</span>
-        </div>
-        <div>
-          <p id="drawer-artist-name2" class="font-semibold text-white"></p>
-          <p class="text-xs text-text-secondary mt-0.5">AI가 추천하는 다른 노래들</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- 곡 목록 -->
-    <div id="drawer-songs-list" class="px-5 pb-10 space-y-3">
-      <!-- filled by JS -->
-    </div>
-  </div>
-</div>
-
-<!-- ===================== TOAST ===================== -->
-<div id="toast" class="fixed top-20 right-4 z-[200] transition-all duration-300 opacity-0 translate-y-[-8px] pointer-events-none">
-  <div class="glass-modal px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2 border border-white/10 shadow-xl">
-    <span id="toast-icon" class="material-symbols-outlined text-[18px]">info</span>
-    <span id="toast-text">알림</span>
-  </div>
 </div>
 
 <script>
-// =================== STATE ===================
-const state = {
-  answers: {},
-  apiKey: '',
-  currentQ: 0,
-};
+let history = [];
+let controller = null;
+let isStreaming = false;
 
-// =================== QUESTIONS ===================
-const QUESTIONS = [
-  {
-    id: 'mood',
-    question: '지금 기분이 어때요?',
-    type: 'single',
-    options: [
-      { label: '신나요 😄', icon: 'bolt', value: '신남' },
-      { label: '차분해요 😌', icon: 'self_improvement', value: '차분함' },
-      { label: '슬퍼요 😢', icon: 'cloud', value: '슬픔' },
-      { label: '화가 나요 😤', icon: 'local_fire_department', value: '화남' },
-      { label: '피곤해요 😴', icon: 'bedtime', value: '피곤함' },
-    ]
-  },
-  {
-    id: 'activity',
-    question: '지금 무엇을 하고 있나요?',
-    type: 'single',
-    options: [
-      { label: '공부 / 업무', icon: 'laptop_mac', value: '공부·업무' },
-      { label: '운동', icon: 'fitness_center', value: '운동' },
-      { label: '드라이브', icon: 'directions_car', value: '드라이브' },
-      { label: '휴식', icon: 'weekend', value: '휴식' },
-      { label: '파티 / 모임', icon: 'celebration', value: '파티·모임' },
-      { label: '잠들기 전', icon: 'nightlight', value: '잠들기 전' },
-    ]
-  },
-  {
-    id: 'genres',
-    question: '선호하는 음악 장르는? (중복 선택 가능)',
-    type: 'multi',
-    options: [
-      { label: '팝', icon: 'star', value: '팝' },
-      { label: 'K-POP', icon: 'favorite', value: 'K-POP' },
-      { label: 'R&B / 소울', icon: 'spa', value: 'R&B·소울' },
-      { label: '힙합', icon: 'mic', value: '힙합' },
-      { label: '재즈', icon: 'piano', value: '재즈' },
-      { label: '클래식', icon: 'music_note', value: '클래식' },
-      { label: '인디 / 어쿠스틱', icon: 'acoustic_guitar', value: '인디·어쿠스틱' },
-      { label: '상관없음', icon: 'shuffle', value: '장르 무관' },
-    ]
-  },
-  {
-    id: 'lyrics',
-    question: '가사가 있는 노래를 원하시나요?',
-    type: 'single',
-    options: [
-      { label: '가사 있는 노래', icon: 'record_voice_over', value: '가사 있음' },
-      { label: '연주곡 (Instrumental)', icon: 'piano', value: '연주곡' },
-      { label: '상관없음', icon: 'tune', value: '무관' },
-    ]
-  },
-  {
-    id: 'language',
-    question: '선호하는 노래 언어는?',
-    type: 'single',
-    options: [
-      { label: '한국어', icon: 'translate', value: '한국어' },
-      { label: '영어', icon: 'language', value: '영어' },
-      { label: '일본어', icon: 'translate', value: '일본어' },
-      { label: '기타', icon: 'public', value: '기타' },
-      { label: '상관없음', icon: 'shuffle', value: '무관' },
-    ]
-  },
-  {
-    id: 'energy',
-    question: '노래의 에너지 레벨을 선택해주세요',
-    type: 'slider',
-    min: 0, max: 100, value: 50,
-    leftLabel: '🌙 잔잔함', rightLabel: '⚡ 신남'
-  },
-  {
-    id: 'keywords',
-    question: '추가로 원하는 분위기나 키워드가 있나요? (선택)',
-    type: 'text',
-    placeholder: '예) 비 오는 날, 카페 BGM, 달리기할 때...',
-    optional: true,
-  }
-];
+const messages      = document.getElementById('messages');
+const welcome       = document.getElementById('welcome');
+const input         = document.getElementById('composerInput');
+const sendBtn       = document.getElementById('sendBtn');
+const clearBtn      = document.getElementById('clearBtn');
+const themeBtn      = document.getElementById('themeBtn');
+const themeIconSun  = document.getElementById('themeIconSun');
+const themeIconMoon = document.getElementById('themeIconMoon');
 
-// =================== NAVIGATION ===================
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => {
-    p.classList.remove('active');
-    p.style.display = 'none';
+// ── Theme ──────────────────────────────────────────────────────────────
+let theme = localStorage.getItem('theme') || 'auto';
+applyTheme();
+
+function applyTheme() {
+  const isDark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  themeIconSun.style.display  = isDark  ? 'block' : 'none';
+  themeIconMoon.style.display = !isDark ? 'block' : 'none';
+}
+
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  theme = isDark ? 'light' : 'dark';
+  localStorage.setItem('theme', theme);
+  applyTheme();
+});
+
+// ── Suggestions ────────────────────────────────────────────────────────
+document.querySelectorAll('.suggestion').forEach(btn => {
+  btn.addEventListener('click', () => {
+    input.value = btn.dataset.text;
+    autoResize();
+    sendMessage();
   });
-  const el = document.getElementById('page-' + id);
-  el.style.display = 'flex';
-  el.classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function goHome() {
-  state.answers = {};
-  state.currentQ = 0;
-  showPage('landing');
-}
-
-function startSurvey() {
-  const key = localStorage.getItem('moodtune_api_key') || '';
-  if (!key) {
-    openApiModal(true);
-    return;
-  }
-  state.apiKey = key;
-  state.answers = {};
-  state.currentQ = 0;
-  showPage('survey');
-  renderQuestion(0);
-}
-
-function retakeSurvey() {
-  state.answers = {};
-  state.currentQ = 0;
-  showPage('survey');
-  renderQuestion(0);
-}
-
-// =================== SURVEY ===================
-function renderQuestion(index) {
-  const q = QUESTIONS[index];
-  const card = document.getElementById('question-card');
-  const total = QUESTIONS.length;
-  const pct = ((index + 1) / total * 100).toFixed(2);
-
-  document.getElementById('progress-label').textContent = `${index + 1} / ${total}`;
-  document.getElementById('progress-bar').style.width = pct + '%';
-
-  let innerHtml = '';
-
-  if (q.type === 'single' || q.type === 'multi') {
-    const savedVals = state.answers[q.id] ? (Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [state.answers[q.id]]) : [];
-    const optionsHtml = q.options.map(opt => `
-      <button class="option-chip w-full flex items-center justify-between p-4 rounded-xl border transition-all ${savedVals.includes(opt.value) ? 'selected' : ''}"
-              style="background:#131b2e;border-color:rgba(255,255,255,0.06);"
-              onclick="selectOption(this, '${q.id}', '${opt.value}', '${q.type}')">
-        <div class="flex items-center gap-4">
-          <div class="chip-icon w-10 h-10 rounded-full flex items-center justify-center text-primary transition-colors flex-shrink-0" style="background:rgba(195,192,255,0.1);">
-            <span class="material-symbols-outlined text-[20px]">${opt.icon}</span>
-          </div>
-          <span class="chip-text text-base text-on-surface-variant font-medium transition-colors text-left">${opt.label}</span>
-        </div>
-        <span class="material-symbols-outlined text-primary opacity-0 transition-opacity check-icon text-[20px]">check_circle</span>
-      </button>
-    `).join('');
-
-    innerHtml = `
-      <div class="glass-card p-8 rounded-3xl">
-        <h2 class="text-xl md:text-2xl font-semibold text-white mb-6">${q.question}</h2>
-        ${q.type === 'multi' ? '<p class="text-xs text-text-secondary mb-4 -mt-3">해당하는 항목을 모두 선택하세요</p>' : ''}
-        <div class="space-y-3" id="options-container">${optionsHtml}</div>
-        ${q.type === 'multi' ? `
-        <div class="mt-6 flex justify-between items-center">
-          <button onclick="prevQuestion()" class="text-sm text-outline hover:text-on-surface transition-colors flex items-center gap-1">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span> 이전
-          </button>
-          <button onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all active:scale-95" style="background:linear-gradient(135deg,#4f46e5,#7d42b6);">
-            다음 <span class="material-symbols-outlined text-[16px] align-middle">arrow_forward</span>
-          </button>
-        </div>` : `
-        <div class="mt-4 flex justify-start">
-          ${index > 0 ? `<button onclick="prevQuestion()" class="text-sm text-outline hover:text-on-surface transition-colors flex items-center gap-1">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span> 이전
-          </button>` : ''}
-        </div>`}
-      </div>
-    `;
-  }
-
-  else if (q.type === 'slider') {
-    const saved = state.answers[q.id] !== undefined ? state.answers[q.id] : q.value;
-    innerHtml = `
-      <div class="glass-card p-8 rounded-3xl">
-        <h2 class="text-xl md:text-2xl font-semibold text-white mb-8">${q.question}</h2>
-        <div class="mb-4">
-          <div class="flex justify-between text-sm text-text-secondary mb-4">
-            <span>${q.leftLabel}</span>
-            <span>${q.rightLabel}</span>
-          </div>
-          <input type="range" id="slider-input" min="${q.min}" max="${q.max}" value="${saved}"
-            class="w-full" oninput="updateSliderLabel(this.value)" style="accent-color:#4f46e5;"/>
-          <div class="text-center mt-4">
-            <span id="slider-label" class="text-2xl font-bold text-primary">${saved}</span>
-            <span class="text-text-secondary text-sm"> / 100</span>
-          </div>
-        </div>
-        <div class="mt-6 flex justify-between items-center">
-          <button onclick="prevQuestion()" class="text-sm text-outline hover:text-on-surface transition-colors flex items-center gap-1">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span> 이전
-          </button>
-          <button onclick="saveSliderAndNext()" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all active:scale-95" style="background:linear-gradient(135deg,#4f46e5,#7d42b6);">
-            다음 <span class="material-symbols-outlined text-[16px] align-middle">arrow_forward</span>
-          </button>
-        </div>
-      </div>
-    `;
-  }
-
-  else if (q.type === 'text') {
-    const saved = state.answers[q.id] || '';
-    innerHtml = `
-      <div class="glass-card p-8 rounded-3xl">
-        <h2 class="text-xl md:text-2xl font-semibold text-white mb-2">${q.question}</h2>
-        <p class="text-xs text-text-secondary mb-5">선택 사항입니다. 비워두셔도 괜찮아요.</p>
-        <textarea id="text-input" rows="3" placeholder="${q.placeholder}"
-          class="w-full px-4 py-3 rounded-xl text-sm text-white border transition-all bg-surface-container-low"
-          style="background:#131b2e;border-color:#464555;font-family:inherit;">${saved}</textarea>
-        <div class="mt-6 flex justify-between items-center">
-          <button onclick="prevQuestion()" class="text-sm text-outline hover:text-on-surface transition-colors flex items-center gap-1">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span> 이전
-          </button>
-          <button onclick="saveTextAndSubmit()" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all active:scale-95 flex items-center gap-2"
-            style="background:linear-gradient(135deg,#4f46e5,#7d42b6);">
-            <span class="material-symbols-outlined text-[18px] fill-icon">auto_awesome</span>
-            AI 추천받기
-          </button>
-        </div>
-      </div>
-    `;
-  }
-
-  card.style.opacity = '0';
-  card.style.transform = 'translateY(16px)';
-  card.innerHTML = innerHtml;
-
-  // Update selected chips' check icon visibility
-  setTimeout(() => {
-    card.querySelectorAll('.option-chip.selected .check-icon').forEach(el => el.style.opacity = '1');
-    card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-    card.style.opacity = '1';
-    card.style.transform = 'translateY(0)';
-  }, 20);
-}
-
-function updateSliderLabel(val) {
-  document.getElementById('slider-label').textContent = val;
-}
-
-function selectOption(btn, qId, value, type) {
-  if (type === 'single') {
-    // Deselect all
-    document.querySelectorAll('.option-chip').forEach(c => {
-      c.classList.remove('selected');
-      c.querySelector('.check-icon').style.opacity = '0';
-    });
-    btn.classList.add('selected');
-    btn.querySelector('.check-icon').style.opacity = '1';
-    state.answers[qId] = value;
-
-    // Auto advance for single
-    setTimeout(() => nextQuestion(), 350);
-  } else {
-    // Multi
-    btn.classList.toggle('selected');
-    const isNow = btn.classList.contains('selected');
-    btn.querySelector('.check-icon').style.opacity = isNow ? '1' : '0';
-
-    if (!state.answers[qId]) state.answers[qId] = [];
-    if (isNow) {
-      if (!state.answers[qId].includes(value)) state.answers[qId].push(value);
-    } else {
-      state.answers[qId] = state.answers[qId].filter(v => v !== value);
-    }
-  }
-}
-
-function nextQuestion() {
-  const q = QUESTIONS[state.currentQ];
-  // Validate
-  if (q.type === 'single' && !state.answers[q.id]) {
-    showToast('항목을 선택해주세요', 'warning');
-    return;
-  }
-  if (q.type === 'multi' && (!state.answers[q.id] || state.answers[q.id].length === 0)) {
-    showToast('하나 이상 선택해주세요', 'warning');
-    return;
-  }
-  if (state.currentQ < QUESTIONS.length - 1) {
-    state.currentQ++;
-    slideCard('forward', () => renderQuestion(state.currentQ));
-  }
-}
-
-function prevQuestion() {
-  if (state.currentQ > 0) {
-    state.currentQ--;
-    slideCard('backward', () => renderQuestion(state.currentQ));
-  }
-}
-
-function saveSliderAndNext() {
-  const val = parseInt(document.getElementById('slider-input').value);
-  state.answers[QUESTIONS[state.currentQ].id] = val;
-  state.currentQ++;
-  slideCard('forward', () => renderQuestion(state.currentQ));
-}
-
-function saveTextAndSubmit() {
-  const val = document.getElementById('text-input').value.trim();
-  if (val) state.answers[QUESTIONS[state.currentQ].id] = val;
-  fetchRecommendations();
-}
-
-function slideCard(dir, cb) {
-  const card = document.getElementById('question-card');
-  card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-  card.style.opacity = '0';
-  card.style.transform = dir === 'forward' ? 'translateX(-20px)' : 'translateX(20px)';
-  setTimeout(cb, 300);
-}
-
-// =================== API ===================
-async function fetchRecommendations() {
-  showPage('loading');
-  startLoadingMessages();
-
-  const a = state.answers;
-  const energyLabel = (a.energy || 50) >= 70 ? '매우 신남' : (a.energy || 50) >= 40 ? '보통' : '잔잔함';
-  const genreText = Array.isArray(a.genres) ? a.genres.join(', ') : (a.genres || '장르 무관');
-
-  const userPrompt = `
-- 현재 기분: ${a.mood || '미응답'}
-- 현재 상황: ${a.activity || '미응답'}
-- 선호 장르: ${genreText}
-- 가사 유무: ${a.lyrics || '무관'}
-- 선호 언어: ${a.language || '무관'}
-- 에너지 레벨: ${a.energy || 50}/100 (${energyLabel})
-${a.keywords ? `- 추가 키워드: ${a.keywords}` : ''}
-  `.trim();
-
-  const messages = [
-    {
-      role: 'system',
-      content: `당신은 세계 최고의 음악 큐레이터입니다. 사용자의 현재 감정과 상황에 완벽하게 맞는 노래를 추천해 주세요.
-반드시 JSON 배열 형식으로 5곡을 반환하세요. 다른 텍스트는 절대 포함하지 마세요.
-형식: [{"title":"곡명","artist":"아티스트명","reason":"추천 이유 (한국어로 2문장)","genre":"장르"}]
-실제로 존재하는 노래만 추천하세요. 다양한 아티스트와 장르를 포함해 주세요.`
-    },
-    { role: 'user', content: userPrompt }
-  ];
-
-  try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.apiKey}`
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages,
-        temperature: 0.85,
-        max_tokens: 800,
-      })
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || `API 오류 (${res.status})`);
-    }
-
-    const data = await res.json();
-    let raw = data.choices[0].message.content.trim();
-
-    // Extract JSON array
-    const match = raw.match(/\[[\s\S]*\]/);
-    if (!match) throw new Error('응답 형식 오류');
-
-    const songs = JSON.parse(match[0]);
-    renderResults(songs);
-  } catch (err) {
-    stopLoadingMessages();
-    showPage('survey');
-    state.currentQ = QUESTIONS.length - 1;
-    renderQuestion(state.currentQ);
-    showToast('오류: ' + err.message, 'error');
-    console.error(err);
-  }
-}
-
-// =================== RESULTS ===================
-// Store current songs for modal access
-let _currentSongs = [];
-
-function songCardHtml(song, i, extraClass = '') {
-  const num = i + 1;
-  return `
-    <div class="result-card glass-card rounded-3xl p-5 flex flex-col justify-between song-clickable group hover:border-primary/40 transition-all ${extraClass}"
-         onclick="openSongModal(${i})" style="transition-delay:${i*120}ms;cursor:pointer;">
-      <div class="mb-4">
-        <div class="flex items-start gap-3 mb-3">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 font-bold text-sm"
-               style="background:linear-gradient(135deg,rgba(79,70,229,0.3),rgba(125,66,182,0.3));color:#c3c0ff;">${num}</div>
-          <div class="flex-1 min-w-0">
-            <h4 class="text-lg font-semibold text-white leading-tight truncate">${escHtml(song.title)}</h4>
-            <button class="artist-link text-sm text-text-secondary mt-0.5"
-                    onclick="event.stopPropagation();openArtistDrawer('${escAttr(song.artist)}')">
-              <span>${escHtml(song.artist)}</span>
-              <span class="material-symbols-outlined artist-arrow">arrow_forward</span>
-            </button>
-          </div>
-        </div>
-        <p class="text-xs text-on-surface-variant italic leading-relaxed line-clamp-2">"${escHtml(song.reason)}"</p>
-      </div>
-      ${song.genre ? `<div class="mb-3"><span class="text-xs px-2.5 py-1 rounded-full font-semibold" style="background:rgba(189,194,255,0.15);color:#bdc2ff;">${escHtml(song.genre)}</span></div>` : ''}
-      <div class="flex items-center gap-2 text-xs text-outline">
-        <span class="material-symbols-outlined text-[14px]">touch_app</span>
-        클릭하여 자세히 보기
-      </div>
-    </div>
-  `;
-}
-
-function renderResults(songs) {
-  stopLoadingMessages();
-  _currentSongs = songs;
-
-  const a = state.answers;
-  const subtitle = `${a.mood || ''} 기분에 ${a.activity || ''} 중인 당신을 위해 AI가 큐레이션한 5곡입니다.`;
-  document.getElementById('results-subtitle').textContent = subtitle;
-
-  const grid = document.getElementById('results-grid');
-  grid.innerHTML = '';
-
-  // Featured card (index 0)
-  const s0 = songs[0];
-  const ytQ0 = encodeURIComponent(`${s0.title} ${s0.artist} official`);
-  grid.innerHTML += `
-    <div class="md:col-span-2 result-card glass-card rounded-3xl overflow-hidden relative group glow-hover song-clickable transition-all duration-500"
-         onclick="openSongModal(0)" style="transition-delay:0ms;cursor:pointer;">
-      <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(to top,rgba(11,19,38,0.95) 40%,rgba(11,19,38,0.3) 100%);z-index:1;"></div>
-      <div class="absolute inset-0" style="background:linear-gradient(135deg,rgba(79,70,229,0.3) 0%,rgba(125,66,182,0.2) 100%);z-index:0;"></div>
-      <div class="relative z-10 p-8 h-full flex flex-col justify-end min-h-[280px]">
-        <span class="text-xs font-bold text-primary uppercase tracking-widest mb-3">✨ 최우선 추천</span>
-        <h3 class="text-3xl font-bold text-white mb-1" style="letter-spacing:-0.01em;">${escHtml(s0.title)}</h3>
-        <button class="artist-link text-lg text-secondary mb-4 w-fit"
-                onclick="event.stopPropagation();openArtistDrawer('${escAttr(s0.artist)}')">
-          <span>${escHtml(s0.artist)}</span>
-          <span class="material-symbols-outlined artist-arrow" style="font-size:18px;">arrow_forward</span>
-        </button>
-        <div class="p-4 rounded-xl mb-5" style="background:rgba(79,70,229,0.15);border:1px solid rgba(195,192,255,0.2);">
-          <p class="text-sm text-primary-fixed-dim leading-relaxed">
-            <span class="material-symbols-outlined text-[16px] align-middle mr-1 fill-icon">auto_awesome</span>
-            ${escHtml(s0.reason)}
-          </p>
-        </div>
-        <div class="flex items-center gap-3">
-          <div class="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white/70 border border-white/20">
-            <span class="material-symbols-outlined text-[16px]">touch_app</span>
-            클릭하여 스트리밍 링크 보기
-          </div>
-          ${s0.genre ? `<span class="text-xs px-3 py-1.5 rounded-full font-semibold" style="background:rgba(221,184,255,0.15);color:#ddb8ff;">${escHtml(s0.genre)}</span>` : ''}
-        </div>
-      </div>
-    </div>
-  `;
-
-  // Side cards (index 1, 2)
-  grid.innerHTML += `<div class="flex flex-col gap-5" id="side-cards"></div>`;
-  const sideEl = document.getElementById('side-cards');
-  [1, 2].forEach(i => {
-    if (songs[i]) sideEl.innerHTML += songCardHtml(songs[i], i);
-  });
-
-  // Bottom row (index 3, 4)
-  [3, 4].forEach(i => {
-    if (songs[i]) grid.innerHTML += songCardHtml(songs[i], i, 'md:col-span-1');
-  });
-
-  showPage('results');
-
-  setTimeout(() => {
-    document.querySelectorAll('.result-card').forEach((el, i) => {
-      setTimeout(() => el.classList.add('revealed'), i * 120);
-    });
-  }, 100);
-}
-
-function reRecommend() {
-  fetchRecommendations();
-}
-
-// =================== SONG MODAL ===================
-let _currentSongIndex = 0;
-
-function openSongModal(idx) {
-  _currentSongIndex = idx;
-  const song = _currentSongs[idx];
-  if (!song) return;
-
-  const q = encodeURIComponent(`${song.title} ${song.artist}`);
-  const qOfficial = encodeURIComponent(`${song.title} ${song.artist} official music video`);
-
-  // Fill modal content
-  document.getElementById('song-modal-title').textContent = song.title;
-
-  const artistBtn = document.getElementById('song-modal-artist');
-  artistBtn.querySelector('.artist-name').textContent = song.artist;
-  artistBtn.onclick = () => { closeSongModal(); setTimeout(() => openArtistDrawer(song.artist), 200); };
-
-  const genreEl = document.getElementById('song-modal-genre');
-  genreEl.innerHTML = song.genre
-    ? `<span class="text-xs px-2.5 py-1 rounded-full font-semibold" style="background:rgba(189,194,255,0.15);color:#bdc2ff;">${escHtml(song.genre)}</span>`
-    : '';
-
-  document.getElementById('song-modal-reason').querySelector('p').textContent = song.reason;
-  document.getElementById('yt-cover-title').textContent = `"${song.title}" - ${song.artist}`;
-
-  // Reset iframe
-  const iframe = document.getElementById('song-modal-iframe');
-  iframe.style.display = 'none';
-  iframe.src = '';
-  document.getElementById('yt-cover').style.display = 'flex';
-
-  // Set streaming links
-  document.getElementById('link-youtube').href = `https://www.youtube.com/results?search_query=${qOfficial}`;
-  document.getElementById('link-ytmusic').href = `https://music.youtube.com/search?q=${q}`;
-  document.getElementById('link-spotify').href = `https://open.spotify.com/search/${q}`;
-  document.getElementById('link-melon').href = `https://www.melon.com/search/total/index.htm?q=${encodeURIComponent(song.title + ' ' + song.artist)}`;
-
-  const modal = document.getElementById('song-modal');
-  modal.style.removeProperty('display');
-  modal.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
-}
-
-function closeSongModal() {
-  document.getElementById('song-modal').style.display = 'none';
-  document.body.style.overflow = '';
-  const iframe = document.getElementById('song-modal-iframe');
-  iframe.src = '';
-  iframe.style.display = 'none';
-  document.getElementById('yt-cover').style.display = 'flex';
-}
-
-function loadYoutubeEmbed() {
-  // YouTube doesn't allow embedding search, so redirect to YouTube
-  const song = _currentSongs[_currentSongIndex];
-  const q = encodeURIComponent(`${song.title} ${song.artist} official music video`);
-  window.open(`https://www.youtube.com/results?search_query=${q}`, '_blank');
-}
-
-// =================== ARTIST DRAWER ===================
-async function openArtistDrawer(artistName) {
-  document.getElementById('drawer-artist-name').textContent = artistName;
-  document.getElementById('drawer-artist-name2').textContent = artistName;
-
-  const list = document.getElementById('drawer-songs-list');
-  list.innerHTML = `
-    <p class="text-xs text-text-secondary mb-4">AI가 추천하는 <strong class="text-primary">${escHtml(artistName)}</strong>의 다른 노래들</p>
-    ${[1,2,3,4,5].map(() => `
-      <div class="glass-card rounded-2xl p-4 flex gap-3 items-start">
-        <div class="skeleton w-10 h-10 rounded-xl flex-shrink-0"></div>
-        <div class="flex-1 space-y-2">
-          <div class="skeleton h-4 rounded-lg w-3/4"></div>
-          <div class="skeleton h-3 rounded-lg w-1/2"></div>
-        </div>
-      </div>
-    `).join('')}
-  `;
-
-  const drawer = document.getElementById('artist-drawer');
-  drawer.style.removeProperty('display');
-  drawer.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
-
-  const panel = document.getElementById('artist-drawer-panel');
-  panel.classList.remove('drawer-exit');
-  panel.classList.add('drawer-enter');
-
-  try {
-    const songs = await fetchArtistSongs(artistName);
-    renderArtistSongs(artistName, songs);
-  } catch (err) {
-    list.innerHTML = `
-      <div class="glass-card rounded-2xl p-5 text-center">
-        <span class="material-symbols-outlined text-[32px] text-error mb-2 block">error</span>
-        <p class="text-sm text-text-secondary">불러오기 실패: ${escHtml(err.message)}</p>
-      </div>
-    `;
-  }
-}
-
-function closeArtistDrawer() {
-  const panel = document.getElementById('artist-drawer-panel');
-  panel.classList.remove('drawer-enter');
-  panel.classList.add('drawer-exit');
-  setTimeout(() => {
-    document.getElementById('artist-drawer').style.display = 'none';
-    document.body.style.overflow = '';
-    panel.classList.remove('drawer-exit');
-  }, 300);
-}
-
-async function fetchArtistSongs(artistName) {
-  const messages = [
-    {
-      role: 'system',
-      content: `당신은 음악 전문가입니다. 지정된 아티스트의 대표곡과 인기곡을 추천해 주세요.
-반드시 JSON 배열 형식으로 5곡을 반환하세요. 다른 텍스트는 절대 포함하지 마세요.
-형식: [{"title":"곡명","year":"발매연도","description":"이 노래의 특징 (한국어 1문장)","mood":"분위기 키워드"}]
-실제로 존재하는 노래만 추천하세요. 너무 유명한 곡 위주보다 숨겨진 명곡도 포함해 주세요.`
-    },
-    { role: 'user', content: `아티스트: ${artistName}\n이 아티스트의 추천 노래 5곡을 알려주세요.` }
-  ];
-
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${state.apiKey}`
-    },
-    body: JSON.stringify({ model: 'gpt-4o-mini', messages, temperature: 0.7, max_tokens: 600 })
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error?.message || `API 오류 (${res.status})`);
-  }
-
-  const data = await res.json();
-  const raw = data.choices[0].message.content.trim();
-  const match = raw.match(/\[[\s\S]*\]/);
-  if (!match) throw new Error('응답 형식 오류');
-  return JSON.parse(match[0]);
-}
-
-function renderArtistSongs(artistName, songs) {
-  const list = document.getElementById('drawer-songs-list');
-  list.innerHTML = `<p class="text-xs text-text-secondary mb-4">AI가 추천하는 <strong class="text-primary">${escHtml(artistName)}</strong>의 노래들</p>`;
-
-  songs.forEach((song, i) => {
-    const q = encodeURIComponent(`${song.title} ${artistName}`);
-    const ytUrl = `https://www.youtube.com/results?search_query=${q}`;
-    const moodColors = ['#c3c0ff','#ddb8ff','#bdc2ff','#a8afff','#dad7ff'];
-    list.innerHTML += `
-      <div class="glass-card rounded-2xl p-4 transition-all hover:border-primary/30 song-clickable"
-           style="cursor:pointer;" onclick="window.open('${ytUrl}','_blank')">
-        <div class="flex items-start gap-3 mb-3">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-sm font-bold"
-               style="background:linear-gradient(135deg,rgba(79,70,229,0.3),rgba(125,66,182,0.3));color:${moodColors[i]};">${i+1}</div>
-          <div class="flex-1 min-w-0">
-            <p class="font-semibold text-white text-sm leading-tight truncate">${escHtml(song.title)}</p>
-            <p class="text-xs text-text-secondary mt-0.5">${escHtml(artistName)}${song.year ? ` · ${song.year}` : ''}</p>
-          </div>
-          <span class="material-symbols-outlined text-[18px] text-outline flex-shrink-0 mt-0.5">open_in_new</span>
-        </div>
-        ${song.description ? `<p class="text-xs text-on-surface-variant italic leading-relaxed mb-3">"${escHtml(song.description)}"</p>` : ''}
-        <div class="flex items-center justify-between">
-          ${song.mood ? `<span class="text-xs px-2 py-1 rounded-full" style="background:rgba(195,192,255,0.1);color:#c3c0ff;">${escHtml(song.mood)}</span>` : '<span></span>'}
-          <span class="text-xs text-outline flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px] fill-icon" style="color:#FF0000;">smart_display</span>
-            YouTube에서 열기
-          </span>
-        </div>
-      </div>
-    `;
-  });
-
-  // 아티스트 YouTube 채널 검색 버튼
-  const chQ = encodeURIComponent(`${artistName} official`);
-  list.innerHTML += `
-    <a href="https://www.youtube.com/results?search_query=${chQ}" target="_blank"
-       class="mt-2 flex items-center justify-center gap-2 py-3 rounded-2xl text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-95"
-       style="background:linear-gradient(135deg,#4f46e5,#7d42b6);">
-      <span class="material-symbols-outlined text-[18px]">search</span>
-      ${escHtml(artistName)} YouTube에서 검색
-    </a>
-  `;
-}
-
-// =================== API KEY MODAL ===================
-let _afterApiKey = null;
-
-function openApiModal(afterSave = false) {
-  _afterApiKey = afterSave;
-  const modal = document.getElementById('api-modal');
-  modal.style.removeProperty('display');
-  modal.style.display = 'flex';
-
-  const saved = localStorage.getItem('moodtune_api_key') || '';
-  const input = document.getElementById('api-key-input');
-  input.value = saved;
-
-  const status = document.getElementById('api-key-status');
-  status.className = 'hidden mb-4 px-4 py-2.5 rounded-xl text-sm flex items-center gap-2';
-
-  if (saved) {
-    showApiStatus('저장된 API Key가 있습니다: ' + maskKey(saved), 'success');
-  }
-}
-
-function closeApiModal() {
-  document.getElementById('api-modal').style.display = 'none';
-}
-
-function saveApiKey() {
-  const val = document.getElementById('api-key-input').value.trim();
-  if (!val) {
-    showApiStatus('API Key를 입력해주세요', 'error');
-    return;
-  }
-  if (!val.startsWith('sk-')) {
-    showApiStatus('유효한 OpenAI API Key 형식이 아닙니다 (sk-로 시작해야 함)', 'error');
-    return;
-  }
-  localStorage.setItem('moodtune_api_key', val);
-  state.apiKey = val;
-  showApiStatus('저장되었습니다: ' + maskKey(val), 'success');
-  showToast('API Key가 저장되었습니다', 'success');
-
-  setTimeout(() => {
-    closeApiModal();
-    if (_afterApiKey) startSurvey();
-  }, 800);
-}
-
-function showApiStatus(msg, type) {
-  const el = document.getElementById('api-key-status');
-  el.className = 'mb-4 px-4 py-2.5 rounded-xl text-sm flex items-center gap-2';
-  if (type === 'success') {
-    el.style.background = 'rgba(79,70,229,0.15)';
-    el.style.borderLeft = '3px solid #4f46e5';
-    el.style.color = '#c3c0ff';
-    el.innerHTML = `<span class="material-symbols-outlined text-[16px]">check_circle</span>${escHtml(msg)}`;
-  } else {
-    el.style.background = 'rgba(147,0,10,0.2)';
-    el.style.borderLeft = '3px solid #ff4444';
-    el.style.color = '#ffb4ab';
-    el.innerHTML = `<span class="material-symbols-outlined text-[16px]">error</span>${escHtml(msg)}`;
-  }
-}
-
-function toggleApiKeyVisibility() {
-  const input = document.getElementById('api-key-input');
-  const icon = document.getElementById('eye-icon');
-  if (input.type === 'password') {
-    input.type = 'text';
-    icon.textContent = 'visibility_off';
-  } else {
-    input.type = 'password';
-    icon.textContent = 'visibility';
-  }
-}
-
-function maskKey(key) {
-  if (key.length <= 8) return '****';
-  return key.slice(0, 6) + '...' + key.slice(-4);
-}
-
-// =================== LOADING MESSAGES ===================
-let _loadingInterval = null;
-const LOADING_MSGS = [
-  '당신의 감성을 분석하는 중입니다...',
-  'AI가 음악 데이터베이스를 탐색하고 있어요...',
-  '완벽한 조화를 찾고 있습니다...',
-  '거의 다 됐어요, 조금만 기다려주세요...',
-];
-let _loadingIdx = 0;
-
-function startLoadingMessages() {
-  _loadingIdx = 0;
-  document.getElementById('loading-msg').textContent = LOADING_MSGS[0];
-  _loadingInterval = setInterval(() => {
-    _loadingIdx = (_loadingIdx + 1) % LOADING_MSGS.length;
-    const el = document.getElementById('loading-msg');
-    if (el) el.textContent = LOADING_MSGS[_loadingIdx];
-  }, 2000);
-}
-
-function stopLoadingMessages() {
-  if (_loadingInterval) clearInterval(_loadingInterval);
-}
-
-// =================== TOAST ===================
-let _toastTimer = null;
-function showToast(msg, type = 'info') {
-  const toast = document.getElementById('toast');
-  const icon = document.getElementById('toast-icon');
-  const text = document.getElementById('toast-text');
-
-  const icons = { success: 'check_circle', warning: 'warning', error: 'error', info: 'info' };
-  const colors = { success: '#c3c0ff', warning: '#ffd700', error: '#ffb4ab', info: '#bdc2ff' };
-  icon.textContent = icons[type] || 'info';
-  icon.style.color = colors[type] || '#bdc2ff';
-  text.textContent = msg;
-
-  toast.style.opacity = '1';
-  toast.style.transform = 'translateY(0)';
-  toast.style.pointerEvents = 'auto';
-
-  if (_toastTimer) clearTimeout(_toastTimer);
-  _toastTimer = setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(-8px)';
-    toast.style.pointerEvents = 'none';
-  }, 3000);
-}
-
-// =================== UTILS ===================
-function escHtml(str) {
-  if (!str) return '';
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-// For use inside onclick="..." attributes (single-quote safe)
-function escAttr(str) {
-  if (!str) return '';
-  return String(str).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-}
-
-// Close modals on Escape key
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    if (document.getElementById('artist-drawer').style.display !== 'none') closeArtistDrawer();
-    else if (document.getElementById('song-modal').style.display !== 'none') closeSongModal();
-    else if (document.getElementById('api-modal').style.display !== 'none') closeApiModal();
+});
+
+// ── Input ──────────────────────────────────────────────────────────────
+input.addEventListener('input', () => {
+  autoResize();
+  sendBtn.disabled = !input.value.trim() || isStreaming;
+});
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!sendBtn.disabled) sendMessage();
   }
 });
 
-// =================== INIT ===================
-document.addEventListener('DOMContentLoaded', () => {
-  // Load saved API key
-  const saved = localStorage.getItem('moodtune_api_key');
-  if (saved) state.apiKey = saved;
+function autoResize() {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 180) + 'px';
+}
 
-  // Init page
-  showPage('landing');
+// ── Send / Stop ────────────────────────────────────────────────────────
+sendBtn.addEventListener('click', () => {
+  if (isStreaming) controller?.abort();
+  else sendMessage();
+});
+
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || isStreaming) return;
+
+  welcome.classList.add('hidden');
+  history.push({ role: 'user', parts: [{ text }] });
+  appendMessage('user', text);
+
+  input.value = '';
+  input.style.height = 'auto';
+  sendBtn.disabled = true;
+
+  isStreaming = true;
+  controller = new AbortController();
+  updateSendBtn(true);
+
+  const assistantBubble = appendMessage('assistant', '');
+  const cursorEl = document.createElement('span');
+  cursorEl.className = 'cursor';
+  assistantBubble.appendChild(cursorEl);
+
+  let fullText = '';
+
+  try {
+    const resp = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: history }),
+      signal: controller.signal,
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err?.error || `서버 오류 (${resp.status})`);
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6).trim();
+        if (!data || data === '[DONE]') continue;
+        try {
+          const json = JSON.parse(data);
+          const chunk = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (chunk) {
+            fullText += chunk;
+            cursorEl.remove();
+            renderMarkdown(assistantBubble, fullText);
+            assistantBubble.appendChild(cursorEl);
+            scrollBottom();
+          }
+        } catch {}
+      }
+    }
+
+  } catch (err) {
+    cursorEl.remove();
+    if (err.name === 'AbortError') {
+      if (!fullText) assistantBubble.textContent = '생성이 중단되었습니다.';
+    } else {
+      assistantBubble.className = 'bubble error';
+      assistantBubble.textContent = `오류: ${err.message}`;
+      history.pop();
+      fullText = '';
+    }
+  } finally {
+    cursorEl.remove();
+    if (fullText) history.push({ role: 'model', parts: [{ text: fullText }] });
+    isStreaming = false;
+    controller = null;
+    updateSendBtn(false);
+    input.focus();
+    scrollBottom();
+  }
+}
+
+// ── DOM Helpers ────────────────────────────────────────────────────────
+function appendMessage(role, text) {
+  const msg = document.createElement('div');
+  msg.className = `message ${role}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+
+  if (role === 'user') {
+    avatar.textContent = 'YOU';
+  } else {
+    avatar.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L2 7l10 5 10-5-10-5z" fill="var(--accent)" opacity="0.9"/>
+      <path d="M2 12l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  if (text) renderMarkdown(bubble, text);
+
+  msg.appendChild(avatar);
+  msg.appendChild(bubble);
+  messages.appendChild(msg);
+  scrollBottom();
+  return bubble;
+}
+
+function scrollBottom() {
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function updateSendBtn(streaming) {
+  if (streaming) {
+    sendBtn.classList.add('stop');
+    sendBtn.disabled = false;
+    sendBtn.setAttribute('aria-label', '생성 중단');
+    sendBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>`;
+  } else {
+    sendBtn.classList.remove('stop');
+    sendBtn.disabled = !input.value.trim();
+    sendBtn.setAttribute('aria-label', '전송');
+    sendBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+    </svg>`;
+  }
+}
+
+// ── Markdown renderer ──────────────────────────────────────────────────
+function renderMarkdown(el, text) {
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  const codeBlocks = [];
+  let p = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push(`<pre><code class="language-${esc(lang)}">${esc(code.trim())}</code></pre>`);
+    return `\x00CODE${idx}\x00`;
+  });
+
+  p = p.replace(/`([^`]+)`/g, (_, c) => `<code>${esc(c)}</code>`);
+  p = p.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  p = p.replace(/^## (.+)$/gm,  '<h2>$1</h2>');
+  p = p.replace(/^# (.+)$/gm,   '<h1>$1</h1>');
+  p = p.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+  p = p.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  p = p.replace(/\*(.+?)\*/g,    '<em>$1</em>');
+  p = p.replace(/^> (.+)$/gm,   '<blockquote>$1</blockquote>');
+  p = p.replace(/^(\s*[-*+] .+(\n\s*[-*+] .+)*)/gm, m => {
+    const items = m.split('\n').filter(l => l.trim()).map(l => `<li>${l.replace(/^\s*[-*+] /, '')}</li>`).join('');
+    return `<ul>${items}</ul>`;
+  });
+  p = p.replace(/^(\s*\d+\. .+(\n\s*\d+\. .+)*)/gm, m => {
+    const items = m.split('\n').filter(l => l.trim()).map(l => `<li>${l.replace(/^\s*\d+\. /, '')}</li>`).join('');
+    return `<ol>${items}</ol>`;
+  });
+
+  p = p.split(/\n\n+/).map(block => {
+    block = block.trim();
+    if (!block) return '';
+    if (/^<(h[1-6]|ul|ol|pre|blockquote)/.test(block)) return block;
+    if (block.includes('\x00CODE')) return block;
+    return `<p>${block.replace(/\n/g, '<br>')}</p>`;
+  }).join('\n');
+
+  p = p.replace(/\x00CODE(\d+)\x00/g, (_, i) => codeBlocks[+i]);
+  el.innerHTML = p;
+}
+
+// ── Clear ──────────────────────────────────────────────────────────────
+clearBtn.addEventListener('click', () => {
+  if (!history.length) return;
+  if (!confirm('대화 기록을 모두 지우시겠습니까?')) return;
+  history = [];
+  Array.from(messages.children).forEach(c => { if (c !== welcome) c.remove(); });
+  welcome.classList.remove('hidden');
 });
 </script>
-</body>
-</html>
