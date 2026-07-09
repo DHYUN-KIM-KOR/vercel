@@ -3,26 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>소각로 간접비 예산 현황</title>
+<title>소각로 간접비 예산 현황 · Hansol</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <style>
-/* ── 토큰 ── */
+/* ── Stitch 디자인 토큰 ── */
 :root {
-  --navy:       #1E3A5F;
-  --navy-mid:   #2B5080;
-  --amber:      #D97706;
+  --navy:       #215296;
+  --navy-mid:   #3E6BB0;
+  --amber:      #F59E0B;
   --amber-bg:   #FEF3C7;
-  --teal:       #047857;
-  --teal-bg:    #D1FAE5;
-  --red:        #B91C1C;
-  --red-bg:     #FEE2E2;
-  --bg:         #EEF2F7;
+  --teal:       #2D7D32;
+  --teal-bg:    #b2f3a4;
+  --red:        #D32F2F;
+  --red-bg:     #ffdad6;
+  --bg:         #F8FAFC;
   --surface:    #FFFFFF;
-  --surface2:   #F5F8FC;
-  --border:     #CBD5E1;
-  --text:       #0F2137;
-  --text-muted: #5A7290;
-  --shadow:     0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
-  --shadow-md:  0 4px 12px rgba(0,0,0,.10);
+  --surface2:   #F3F3F9;
+  --border:     #E2E8F0;
+  --text:       #1a1c20;
+  --text-muted: #434750;
+  --shadow:     0 1px 3px rgba(0,0,0,.06);
+  --shadow-md:  0 4px 12px rgba(0,0,0,.08);
   --radius:     8px;
 }
 @media (prefers-color-scheme: dark) {
@@ -47,17 +52,17 @@
   --amber-bg:#2D1E00; --teal-bg:#022C1A; --red-bg:#2A0A0A;
 }
 :root[data-theme="light"] {
-  --bg:#EEF2F7; --surface:#FFFFFF; --surface2:#F5F8FC;
-  --border:#CBD5E1; --text:#0F2137; --text-muted:#5A7290;
-  --shadow:0 1px 3px rgba(0,0,0,.08); --shadow-md:0 4px 12px rgba(0,0,0,.10);
-  --amber-bg:#FEF3C7; --teal-bg:#D1FAE5; --red-bg:#FEE2E2;
+  --bg:#F8FAFC; --surface:#FFFFFF; --surface2:#F3F3F9;
+  --border:#E2E8F0; --text:#1a1c20; --text-muted:#434750;
+  --shadow:0 1px 3px rgba(0,0,0,.06); --shadow-md:0 4px 12px rgba(0,0,0,.08);
+  --amber-bg:#FEF3C7; --teal-bg:#b2f3a4; --red-bg:#ffdad6;
 }
 
 /* ── 기초 ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 14px; }
 body {
-  font-family: 'Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-family: 'Inter', sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
@@ -65,7 +70,7 @@ body {
 }
 button { cursor: pointer; font-family: inherit; }
 input  { font-family: inherit; }
-.num { font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
 
 /* ── 헤더 ── */
 header {
@@ -79,14 +84,19 @@ header {
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  box-shadow: 0 2px 8px rgba(0,0,0,.18);
 }
 .header-left { display: flex; align-items: center; gap: 12px; }
 .header-logo {
   height: 28px;
   display: flex; align-items: center;
 }
-.header-title { font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+.header-title {
+  font-family: 'Hanken Grotesk', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
 .header-sub   { font-size: .75rem; opacity: .65; margin-top: 1px; }
 .header-right { display: flex; align-items: center; gap: 10px; }
 .theme-btn {
@@ -99,6 +109,7 @@ header {
   transition: background .15s;
 }
 .theme-btn:hover { background: rgba(255,255,255,.22); }
+
 /* ── 파트 탭 바 ── */
 .dept-bar {
   position: sticky;
@@ -148,16 +159,17 @@ header {
 
 .summary-card {
   background: var(--surface);
-  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-radius: 10px;
   box-shadow: var(--shadow);
   padding: 18px 20px;
   border-left: 4px solid var(--navy-mid);
   position: relative;
   overflow: hidden;
 }
-.summary-card.ok   { border-left-color: #059669; }
-.summary-card.warn { border-left-color: #D97706; }
-.summary-card.over { border-left-color: #B91C1C; }
+.summary-card.ok   { border-left-color: #2D7D32; }
+.summary-card.warn { border-left-color: #F59E0B; }
+.summary-card.over { border-left-color: #D32F2F; }
 
 .card-label {
   font-size: .72rem;
@@ -168,29 +180,30 @@ header {
   margin-bottom: 6px;
 }
 .card-remaining {
+  font-family: 'Hanken Grotesk', sans-serif;
   font-size: 1.5rem;
   font-weight: 800;
   letter-spacing: -.02em;
   line-height: 1.2;
 }
-.card-remaining.ok   { color: #059669; }
-.card-remaining.warn { color: #D97706; }
-.card-remaining.over { color: #B91C1C; }
+.card-remaining.ok   { color: #2D7D32; }
+.card-remaining.warn { color: #F59E0B; }
+.card-remaining.over { color: #D32F2F; }
 .card-bar-wrap {
   margin-top: 10px;
-  height: 5px;
+  height: 6px;
   background: var(--border);
-  border-radius: 3px;
+  border-radius: 9999px;
   overflow: hidden;
 }
 .card-bar {
   height: 100%;
-  border-radius: 3px;
+  border-radius: 9999px;
   transition: width .6s ease;
 }
-.card-bar.ok   { background: #059669; }
-.card-bar.warn { background: #D97706; }
-.card-bar.over { background: #B91C1C; width: 100% !important; }
+.card-bar.ok   { background: #2D7D32; }
+.card-bar.warn { background: #F59E0B; }
+.card-bar.over { background: #D32F2F; width: 100% !important; }
 .card-meta {
   display: flex;
   justify-content: space-between;
@@ -215,9 +228,10 @@ header {
 .tab-btn:hover { color: var(--text); background: var(--surface2); }
 .tab-btn.active {
   background: var(--surface);
-  color: var(--navy);
+  color: var(--navy-mid);
   border-color: var(--border);
-  border-bottom-color: var(--surface);
+  border-bottom: 2px solid var(--navy-mid);
+  border-bottom-color: var(--navy-mid);
   position: relative;
   z-index: 1;
 }
@@ -235,35 +249,37 @@ header {
 table {
   width: 100%;
   border-collapse: collapse;
+  font-family: 'Inter', sans-serif;
   font-size: .8rem;
 }
 thead th {
-  background: var(--surface2);
+  font-family: 'JetBrains Mono', monospace;
+  background: #F8FAFC;
   padding: 10px 14px;
   text-align: right;
-  font-weight: 700;
-  font-size: .72rem;
-  letter-spacing: .03em;
+  font-weight: 500;
+  font-size: .7rem;
+  letter-spacing: .04em;
   color: var(--text-muted);
   border-bottom: 2px solid var(--border);
   white-space: nowrap;
 }
 thead th:first-child { text-align: left; }
 tbody td {
-  padding: 9px 14px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   text-align: right;
   white-space: nowrap;
 }
 tbody td:first-child { text-align: left; color: var(--text); }
 tbody tr:last-child td { border-bottom: none; }
-tbody tr:hover { background: var(--surface2); }
+tbody tr:hover { background: #F3F3F9; }
 
 .badge {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: 20px;
-  font-size: .72rem;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: .7rem;
   font-weight: 700;
 }
 .badge-ok   { background: var(--teal-bg);  color: var(--teal); }
@@ -274,6 +290,7 @@ tbody tr:hover { background: var(--surface2); }
 .month-section { padding: 20px 24px 8px; }
 .month-section + .month-section { border-top: 1px solid var(--border); }
 .section-title {
+  font-family: 'Hanken Grotesk', sans-serif;
   font-size: .75rem;
   font-weight: 800;
   letter-spacing: .08em;
@@ -286,6 +303,7 @@ tbody tr:hover { background: var(--surface2); }
 .item-group { padding: 20px 24px 12px; }
 .item-group + .item-group { border-top: 1px solid var(--border); }
 .item-group-title {
+  font-family: 'Hanken Grotesk', sans-serif;
   font-size: .8rem;
   font-weight: 700;
   color: var(--navy);
@@ -315,21 +333,22 @@ tbody tr:hover { background: var(--surface2); }
   flex-wrap: wrap;
 }
 .sub-tab-btn {
+  font-family: 'Hanken Grotesk', sans-serif;
   padding: 6px 14px; font-size: .75rem; font-weight: 600;
   border: 1px solid var(--border); border-bottom: none;
   border-radius: 6px 6px 0 0; background: var(--surface);
   color: var(--text-muted); cursor: pointer; transition: .15s;
 }
-.sub-tab-btn:hover { color: var(--navy); background: var(--bg); }
-.sub-tab-btn.active { background: var(--surface); color: var(--navy); border-color: var(--navy); border-bottom: 2px solid var(--surface); margin-bottom: -1px; }
+.sub-tab-btn:hover { color: var(--navy-mid); background: var(--bg); }
+.sub-tab-btn.active { background: var(--surface); color: var(--navy-mid); border-color: var(--navy-mid); border-bottom: 2px solid var(--surface); margin-bottom: -1px; }
 .sub-tab-btn.future-tab { color: var(--text-muted); font-style: italic; }
 
 /* ── 약품 매트릭스 테이블 ── */
-.drug-matrix { border-collapse: collapse; font-size: .78rem; }
+.drug-matrix { border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: .78rem; }
 .drug-matrix th, .drug-matrix td { border: 1px solid var(--border); padding: 5px 8px; white-space: nowrap; }
-.drug-matrix th { background: var(--surface2); font-weight: 700; text-align: center; font-size: .74rem; }
+.drug-matrix th { font-family: 'JetBrains Mono', monospace; background: var(--surface2); font-weight: 500; text-align: center; font-size: .7rem; letter-spacing: .03em; }
 .drug-name { font-weight: 600; vertical-align: middle; font-size: .78rem; min-width: 150px; }
-.row-label { font-size: .72rem; font-weight: 700; text-align: center; color: var(--text-muted); background: var(--surface2); }
+.row-label { font-family: 'JetBrains Mono', monospace; font-size: .72rem; font-weight: 700; text-align: center; color: var(--text-muted); background: var(--surface2); }
 .cell-budget { color: var(--navy-mid); }
 .cell-actual { color: var(--text); }
 .cell-rem    { }
@@ -354,7 +373,7 @@ tbody tr:hover { background: var(--surface2); }
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--surface2);
+  background: #F8FAFC;
   border-radius: 0 var(--radius) 0 0;
 }
 .api-label {
@@ -376,7 +395,7 @@ tbody tr:hover { background: var(--surface2); }
 }
 .api-input:focus { border-color: var(--navy-mid); }
 .api-save-btn {
-  background: var(--navy);
+  background: var(--navy-mid);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -385,7 +404,7 @@ tbody tr:hover { background: var(--surface2); }
   font-weight: 700;
   transition: background .15s;
 }
-.api-save-btn:hover { background: var(--navy-mid); }
+.api-save-btn:hover { background: var(--navy); }
 
 .chat-messages {
   flex: 1;
@@ -414,18 +433,18 @@ tbody tr:hover { background: var(--surface2); }
 }
 .pill {
   background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 20px;
+  border: 1px solid var(--navy-mid);
+  border-radius: 9999px;
   padding: 5px 14px;
   font-size: .78rem;
-  color: var(--navy);
+  color: var(--navy-mid);
   cursor: pointer;
   transition: all .15s;
 }
 .pill:hover {
-  background: var(--navy);
+  background: var(--navy-mid);
   color: #fff;
-  border-color: var(--navy);
+  border-color: var(--navy-mid);
 }
 
 .msg { display: flex; gap: 10px; max-width: 90%; }
@@ -440,8 +459,8 @@ tbody tr:hover { background: var(--surface2); }
   white-space: pre-wrap;
 }
 .msg.user .msg-bubble {
-  background: var(--navy);
-  border-color: var(--navy);
+  background: #3E6BB0;
+  border-color: #3E6BB0;
   color: #fff;
   border-radius: 12px 12px 3px 12px;
 }
@@ -453,7 +472,7 @@ tbody tr:hover { background: var(--surface2); }
   flex-shrink: 0;
   margin-top: 2px;
 }
-.msg.assistant .msg-avatar { background: var(--navy); color: #fff; }
+.msg.assistant .msg-avatar { background: var(--navy-mid); color: #fff; }
 .msg.user      .msg-avatar { background: var(--border); }
 
 .typing-dots span {
@@ -492,7 +511,7 @@ tbody tr:hover { background: var(--surface2); }
 }
 .chat-textarea:focus { border-color: var(--navy-mid); }
 .send-btn {
-  background: var(--navy);
+  background: #3E6BB0;
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -502,7 +521,7 @@ tbody tr:hover { background: var(--surface2); }
   flex-shrink: 0;
   transition: background .15s;
 }
-.send-btn:hover:not(:disabled) { background: var(--navy-mid); }
+.send-btn:hover:not(:disabled) { background: var(--navy); }
 .send-btn:disabled { opacity: .4; cursor: default; }
 .clear-btn {
   background: none;
@@ -519,11 +538,11 @@ tbody tr:hover { background: var(--surface2); }
 /* ── 알림 ── */
 .notice {
   background: var(--amber-bg);
-  border: 1px solid #FCD34D;
+  border: 1px solid #F59E0B;
   border-radius: var(--radius);
   padding: 10px 14px;
   font-size: .78rem;
-  color: var(--amber);
+  color: #92400e;
   margin: 12px 20px 0;
 }
 </style>
@@ -666,6 +685,17 @@ tbody tr:hover { background: var(--surface2); }
         <input id="actualFileInput" type="file" accept=".xlsx" style="display:none"
                onchange="uploadActual(this.files[0])">
       </div>
+      <!-- 누적 실적 현황 + 초기화 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 4px 2px;font-size:.75rem;">
+        <span id="uploadMonthInfo" style="color:var(--text-muted)">저장된 실적 없음</span>
+        <button onclick="event.stopPropagation();clearActualData()"
+          style="background:none;border:1px solid var(--border);border-radius:5px;padding:3px 10px;
+                 font-size:.72rem;color:var(--text-muted);cursor:pointer;transition:.15s"
+          onmouseover="this.style.color='var(--red)';this.style.borderColor='var(--red)'"
+          onmouseout="this.style.color='var(--text-muted)';this.style.borderColor='var(--border)'">
+          🗑 실적 초기화
+        </button>
+      </div>
 
       <div id="apiNotice" style="display:none">
         <div class="notice">⚠️ API Key를 먼저 입력하고 저장해주세요.</div>
@@ -697,7 +727,7 @@ tbody tr:hover { background: var(--surface2); }
 const DATA = BUDGET_DATA;
 const CATS = Object.keys(DATA.summary);
 const MONTHS_ALL = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
-const ACTUAL_MONTHS = new Set(['1월','2월','3월','4월','5월','6월']);
+let ACTUAL_MONTHS = new Set([]);   // 업로드 데이터 기반으로 동적 갱신
 
 /* ── 유틸 ── */
 const fmt = v => Math.round(v / 1000).toLocaleString('ko-KR');
@@ -714,19 +744,22 @@ function statusClass(rem) {
 function renderSummary() {
   const g = document.getElementById('summaryGrid');
 
-  // 약품 카드
+  // 약품 카드: 탄산암모늄 + 암모니아수만 (경영계획 핵심 약품)
+  const TRUE_DRUG_CODES = new Set(['501037', '717371']);
   const drugCard = (() => {
-    const d = DATA.summary['약품'];
-    const rem = d.remaining;
+    const trueItems = DATA.drug_detail.filter(d => TRUE_DRUG_CODES.has(d.budget_code));
+    const budget = trueItems.reduce((s, d) => s + (d.annual_budget || 0), 0);
+    const actual = trueItems.reduce((s, d) => s + (d.actual_total || 0), 0);
+    const rem    = budget - actual;
     const sc = statusClass(rem);
     return `
       <div class="summary-card ${sc}">
-        <div class="card-label">약품</div>
+        <div class="card-label">약품 <span style="font-size:.68rem;font-weight:500;opacity:.7">(탄산암모늄·암모니아수)</span></div>
         <div class="card-remaining ${sc}">${rem >= 0 ? '+' : '-'}${fmt(Math.abs(rem))} 천원</div>
-        <div class="card-bar-wrap"><div class="card-bar ${sc}" style="width:${pct(d.cumulative_actual,d.annual_budget)}%"></div></div>
+        <div class="card-bar-wrap"><div class="card-bar ${sc}" style="width:${pct(actual, budget)}%"></div></div>
         <div class="card-meta">
-          <span class="num">실적 ${fmt(d.cumulative_actual)} 천원</span>
-          <span class="num">예산 ${fmt(d.annual_budget)} 천원</span>
+          <span class="num">실적 ${fmt(actual)} 천원</span>
+          <span class="num">예산 ${fmt(budget)} 천원</span>
         </div>
       </div>`;
   })();
@@ -813,7 +846,7 @@ function switchMonthlyTab(key, btn) {
 
 /* ── 약품 탭 ── */
 const DRUG_MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
-const DRUG_ACTUAL_SET = new Set(['1월','2월','3월','4월','5월','6월']);
+let DRUG_ACTUAL_SET = new Set([]);   // 업로드 데이터 기반으로 동적 갱신
 const fmtQty = v => v > 0 ? Math.round(v).toLocaleString('ko-KR') + ' kg' : '-';
 const fmtPrice = v => v > 0 ? Math.round(v).toLocaleString('ko-KR') + ' 원/kg' : '-';
 
@@ -1062,20 +1095,21 @@ function renderSuppliesAll() {
   // 상단 요약 수치는 summary 전체 기준 (other_detail 누락분 포함)
   const ds = DATA.summary['소모품'];
   const dz = DATA.summary['저장품'];
+  const supActual = Object.values(ds.monthly_actual || {}).reduce((s,v)=>s+v,0);
+  const stoActual = Object.values(dz.monthly_actual || {}).reduce((s,v)=>s+v,0);
   const totalBudget = ds.annual_budget + dz.annual_budget;
-  const totalActual = Object.values(ds.monthly_actual || {}).reduce((s,v)=>s+v,0)
-                    + Object.values(dz.monthly_actual || {}).reduce((s,v)=>s+v,0);
+  const totalActual = supActual + stoActual;
   const totalRem    = totalBudget - totalActual;
-  const remCol      = totalRem >= 0 ? 'var(--teal)' : 'var(--red)';
 
-  // 가성소다·소석회 제외 예산
-  const DRUG_KEYWORDS = ['가성소다', '소석회'];
-  const drugItems = all.filter(i => DRUG_KEYWORDS.some(kw => i.name.includes(kw)));
-  const drugBudget = drugItems.reduce((s, i) => s + i.annual_budget, 0);
-  const exclBudget = totalBudget - drugBudget;
-  const exclActual = totalActual - drugItems.reduce((s, i) => s + i.actual_total, 0);
-  const exclRem    = exclBudget - exclActual;
-  const showExcl   = drugBudget > 0;
+  // 가성소다·소석회(경영계획 재분류 항목) 예산·실적 산출
+  const reclassItems = DATA.drug_detail.filter(d => d.is_reclass);
+  const nonReclassBudget = DATA.drug_detail.filter(d => !d.is_reclass).reduce((s,d)=>s+(d.annual_budget||0),0);
+  const reclassBudget = (DATA.summary['약품']?.annual_budget || 0) - nonReclassBudget;
+  const reclassActual = reclassItems.reduce((s,d)=>s+(d.actual_total||0),0);
+  const combinedBudget = totalBudget + (reclassBudget > 0 ? reclassBudget : 0);
+  const combinedActual = totalActual + reclassActual;
+  const combinedRem    = combinedBudget - combinedActual;
+  const remCol         = combinedRem >= 0 ? 'var(--teal)' : 'var(--red)';
 
   // 재배분 조정: fromItem 잔여금에서 재배분 금액 차감
   const reallocAdj = {};  // itemName → 추가 실적
@@ -1111,28 +1145,28 @@ function renderSuppliesAll() {
   document.getElementById('supplyTabContent').innerHTML = `
     <div class="item-group">
       <div style="display:flex;gap:24px;align-items:center;padding:14px 4px 18px;flex-wrap:wrap">
-        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">통합 연간예산</div>
-          <div style="font-size:1.1rem;font-weight:700">${fmt(totalBudget)} 천원</div></div>
-        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">1~6월 실적</div>
-          <div style="font-size:1.1rem;font-weight:700">${fmt(totalActual)} 천원</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">통합 연간예산 <span style="opacity:.65">(가성소다·소석회 포함)</span></div>
+          <div style="font-size:1.1rem;font-weight:700">${fmt(combinedBudget)} 천원</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">실적</div>
+          <div style="font-size:1.1rem;font-weight:700">${fmt(combinedActual)} 천원</div></div>
         <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">통합 잔여/초과</div>
-          <div style="font-size:1.1rem;font-weight:700;color:${remCol}">${totalRem>=0?'+':'-'}${fmt(Math.abs(totalRem))} 천원</div></div>
+          <div style="font-size:1.1rem;font-weight:700;color:${remCol}">${combinedRem>=0?'+':'-'}${fmt(Math.abs(combinedRem))} 천원</div></div>
         <div style="margin-left:auto;font-size:.72rem;color:var(--text-muted)">
           연간 1천천원↑ 항목 &nbsp;·&nbsp;
           <span style="color:var(--amber);font-weight:700">[소모품]</span> ${sup.length}건 &nbsp;
           <span style="color:var(--navy-mid);font-weight:700">[저장품]</span> ${sto.length}건
         </div>
       </div>
-      ${showExcl ? `
+      ${reclassBudget > 0 ? `
       <div style="display:flex;gap:24px;align-items:center;padding:8px 4px 14px;flex-wrap:wrap;border-top:1px dashed var(--border)">
-        <div style="font-size:.72rem;color:var(--text-muted);white-space:nowrap">가성소다·소석회 제외</div>
-        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">제외 후 연간예산</div>
-          <div style="font-size:1rem;font-weight:700">${fmt(exclBudget)} 천원</div></div>
-        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">제외 후 1~6월 실적</div>
-          <div style="font-size:1rem;font-weight:700">${fmt(exclActual)} 천원</div></div>
-        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">제외 후 잔여/초과</div>
-          <div style="font-size:1rem;font-weight:700;color:${exclRem>=0?'var(--teal)':'var(--red)'}">${exclRem>=0?'+':'-'}${fmt(Math.abs(exclRem))} 천원</div></div>
-        <div style="font-size:.72rem;color:var(--text-muted)">제외 항목: ${drugItems.map(i=>i.name).join(', ')} (${fmt(drugBudget)} 천원)</div>
+        <div style="font-size:.72rem;color:var(--text-muted);white-space:nowrap">소모품·저장품만</div>
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">연간예산</div>
+          <div style="font-size:1rem;font-weight:600">${fmt(totalBudget)} 천원</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">실적</div>
+          <div style="font-size:1rem;font-weight:600">${fmt(totalActual)} 천원</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">잔여/초과</div>
+          <div style="font-size:1rem;font-weight:600;color:${totalRem>=0?'var(--teal)':'var(--red)'}">${totalRem>=0?'+':'-'}${fmt(Math.abs(totalRem))} 천원</div></div>
+        <div style="font-size:.72rem;color:var(--text-muted)">※ 가성소다·소석회 예산 ${fmt(reclassBudget)} 천원은 약품 경영계획에 편성</div>
       </div>` : ''}
       <div class="table-wrap"><table>
         <thead><tr>
@@ -1435,12 +1469,19 @@ function saveKey() {
 window.addEventListener('DOMContentLoaded', () => {
   if (apiKey) document.getElementById('apiKeyInput').value = apiKey;
 
-  // 업로드 후 새로고침 시 URL 파라미터로 전달된 파트로 자동 이동
+  // localStorage에 저장된 실적이 있으면 복원
+  const stored = loadStoredActuals();
+  if (Object.keys(stored).length > 0) {
+    rebuildDataFromActuals();
+    reRenderAll();
+  }
+  updateUploadInfo();
+
+  // URL 파라미터로 전달된 파트로 자동 이동
   const params = new URLSearchParams(window.location.search);
   const targetDept = params.get('dept');
   if (targetDept) {
     switchDeptByName(targetDept);
-    // URL에서 파라미터 제거 (히스토리 오염 방지)
     const clean = new URL(window.location.href);
     clean.searchParams.delete('dept');
     history.replaceState(null, '', clean.toString());
@@ -1756,6 +1797,208 @@ function submitPlanOffer(offerId) {
   if (_rendered['plan']) renderPlan();
 }
 
+/* ════════════════════════════════════════════════════════════
+   클라이언트 사이드 실적 처리 엔진
+   - SheetJS로 Excel 파싱 → localStorage 월별 누적 저장
+   - 페이지 새로고침 없이 DATA 인메모리 갱신
+   ════════════════════════════════════════════════════════════ */
+const ACTUAL_STORE_KEY = 'daejeon_actual_rows_v2';
+const DRUG_CODE_MAP_JS = {'501037':'501037','717371':'501359','618535':'501360','715488':'501726','717340':'717340'};
+const FORCE_JANGPUM_JS = ['수관'];
+const NO_CODE_JS = new Set(['nan','-','생성예정','','0','None','undefined']);
+
+function loadStoredActuals() {
+  try { return JSON.parse(localStorage.getItem(ACTUAL_STORE_KEY) || '{}'); } catch { return {}; }
+}
+function saveStoredActuals(monthMap) {
+  try { localStorage.setItem(ACTUAL_STORE_KEY, JSON.stringify(monthMap)); } catch(e) { console.warn('localStorage 저장 실패:', e); }
+}
+function clearStoredActuals() {
+  localStorage.removeItem(ACTUAL_STORE_KEY);
+}
+
+/* Excel → row 배열 파싱 */
+function parseActualXlsx(workbook) {
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  const rows2d = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+  const result = [];
+  for (let i = 1; i < rows2d.length; i++) {
+    const r = rows2d[i];
+    const matType = String(r[0] || '').trim();
+    const code    = String(r[4] || '').trim();
+    const desc    = String(r[5] || '').trim();
+    const qty     = parseFloat(r[8]) || 0;
+    const amt     = parseFloat(r[9]) || 0;
+    const dateRaw = r[12];
+    if (!amt) continue;
+
+    // 날짜 → 월 변환
+    let month = null;
+    if (dateRaw !== '' && dateRaw != null) {
+      let d;
+      if (typeof dateRaw === 'number') {
+        d = new Date(Math.round((dateRaw - 25569) * 86400000)); // Excel serial
+      } else {
+        d = new Date(String(dateRaw));
+      }
+      if (!isNaN(d.getTime())) month = (d.getMonth() + 1) + '월';
+    }
+    if (!month) continue;
+
+    // 비목 분류
+    let category;
+    if (FORCE_JANGPUM_JS.some(kw => desc.includes(kw))) category = '저장품';
+    else if (matType === 'ZCHE')  category = '약품';
+    else if (matType === 'ERSA')  category = '저장품';
+    else                          category = '소모품';
+
+    result.push({ _id: i, matType, code, desc, qty, amt, month, category });
+  }
+  return result;
+}
+
+/* 저장된 실적 rows → DATA 재계산 */
+function rebuildDataFromActuals() {
+  const stored  = loadStoredActuals();
+  const allRows = Object.values(stored).flat();
+
+  // 실적 월 집합 갱신 (UI 렌더링에 사용)
+  const newActualSet = new Set(allRows.map(r => r.month));
+  ACTUAL_MONTHS  = newActualSet;
+  DRUG_ACTUAL_SET = newActualSet;
+
+  // ① summary 재계산
+  for (const cat of ['약품','소모품','저장품']) {
+    const s = DATA.summary[cat];
+    MONTHS_ALL.forEach(m => s.monthly_actual[m] = 0);
+    for (const row of allRows) {
+      if (row.category === cat) s.monthly_actual[row.month] = (s.monthly_actual[row.month] || 0) + row.amt;
+    }
+    s.cumulative_actual = MONTHS_ALL.reduce((sum, m) => sum + (s.monthly_actual[m] || 0), 0);
+    s.remaining = s.annual_budget - s.cumulative_actual;
+  }
+
+  // ② drug_detail 재계산
+  const drugRows = allRows.filter(r => r.category === '약품');
+  for (const item of DATA.drug_detail) {
+    const ac = DRUG_CODE_MAP_JS[item.budget_code] || item.actual_code || item.budget_code;
+    MONTHS_ALL.forEach(m => { item.monthly_actual[m] = 0; item.monthly_actual_qty[m] = 0; });
+    for (const row of drugRows) {
+      if (row.code === ac) {
+        item.monthly_actual[row.month]     = (item.monthly_actual[row.month] || 0) + row.amt;
+        item.monthly_actual_qty[row.month] = (item.monthly_actual_qty[row.month] || 0) + row.qty;
+      }
+    }
+    item.actual_total = MONTHS_ALL.reduce((s, m) => s + item.monthly_actual[m], 0);
+    item.remaining    = (item.is_reclass ? 0 : item.annual_budget) - item.actual_total;
+
+    // 월별 비고 재계산
+    for (const m of MONTHS_ALL) {
+      if (!newActualSet.has(m)) { item.monthly_note[m] = '-'; continue; }
+      if (item.is_reclass)      { item.monthly_note[m] = item.note; continue; }
+      const aq = item.monthly_actual_qty[m] || 0;
+      const aa = item.monthly_actual[m]     || 0;
+      const bq = (item.monthly_budget_qty && item.monthly_budget_qty[m]) || 0;
+      const bp = item.budget_price || 0;
+      if (!aq && !aa) { item.monthly_note[m] = '-'; continue; }
+      const ap = aq ? aa / aq : bp;
+      const qv = (aq - bq) * bp;
+      const pv = (ap - bp) * aq;
+      const parts = [];
+      if (Math.abs(qv) >= 10000) parts.push(`수량차 ${qv > 0 ? '+' : '-'}${Math.abs(qv/10000).toLocaleString('ko-KR',{maximumFractionDigits:0})}만원`);
+      if (Math.abs(pv) >= 10000) parts.push(`단가차 ${pv > 0 ? '+' : '-'}${Math.abs(pv/10000).toLocaleString('ko-KR',{maximumFractionDigits:0})}만원`);
+      item.monthly_note[m] = parts.join(', ') || '-';
+    }
+  }
+
+  // ③ other_detail 재계산 (소모품·저장품)
+  const claimedIds = new Set();
+  for (const cat of ['소모품','저장품']) {
+    const catRows = allRows.filter(r => r.category === cat);
+    const items   = DATA.other_detail[cat] || [];
+
+    // 1패스: 자재코드 매칭
+    for (const item of items) {
+      const code = String(item.code || '').trim();
+      if (!NO_CODE_JS.has(code)) {
+        const matched = catRows.filter(r => r.code === code);
+        matched.forEach(r => claimedIds.add(r._id));
+        MONTHS_ALL.forEach(m => { item.monthly_actual[m] = matched.filter(r => r.month === m).reduce((s,r)=>s+r.amt,0); });
+        item.actual_total = matched.reduce((s, r) => s + r.amt, 0);
+        item.remaining    = item.annual_budget - item.actual_total;
+      }
+    }
+    // 2패스: 품명 매칭 (코드 없는 항목)
+    for (const item of items) {
+      const code = String(item.code || '').trim();
+      if (NO_CODE_JS.has(code)) {
+        const base = item.name.split('(')[0].trim();
+        const unclaimed = catRows.filter(r => !claimedIds.has(r._id));
+        const matched   = unclaimed.filter(r => r.desc.includes(item.name) || r.desc.includes(base) || item.name.includes(base));
+        matched.forEach(r => claimedIds.add(r._id));
+        MONTHS_ALL.forEach(m => { item.monthly_actual[m] = matched.filter(r => r.month === m).reduce((s,r)=>s+r.amt,0); });
+        item.actual_total = matched.reduce((s, r) => s + r.amt, 0);
+        item.remaining    = item.annual_budget - item.actual_total;
+      }
+    }
+  }
+
+  // ④ supply_monthly 재계산
+  for (const cat of ['소모품','저장품']) {
+    const catRows = allRows.filter(r => r.category === cat);
+    const itemMap = {};
+    for (const row of catRows) {
+      const key = row.code && !NO_CODE_JS.has(row.code) ? row.code : `NAME:${row.desc}`;
+      if (!itemMap[key]) itemMap[key] = { name: row.desc.slice(0,40), code: row.code, monthly: {} };
+      itemMap[key].monthly[row.month] = (itemMap[key].monthly[row.month] || 0) + row.amt;
+    }
+    DATA.supply_monthly[cat] = Object.values(itemMap);
+  }
+}
+
+/* 파트 감지 (파일명 기반) */
+function detectDeptFromFile(filename) {
+  const DEPT_KW = [['환경','환경파트'],['생산','생산파트'],['설비','설비파트'],['유틸','유틸파트'],['안전','안전파트'],['품질','품질파트']];
+  for (const [kw, dept] of DEPT_KW) if (filename.includes(kw)) return dept;
+  return '환경파트';
+}
+
+/* 전체 재렌더 */
+function reRenderAll() {
+  Object.keys(_rendered).forEach(k => delete _rendered[k]);
+  renderSummary();
+  const activeTab = document.querySelector('.tab-panel.active')?.id?.replace('tab-', '');
+  if (activeTab === 'drug')     { _rendered.drug = true; renderDrug(); }
+  if (activeTab === 'supplies') { _rendered.supplies = true; renderSupplies(); }
+  if (activeTab === 'monthly')  renderMonthly();
+  if (activeTab === 'plan')     renderPlan();
+}
+
+/* 실적 초기화 */
+function clearActualData() {
+  if (!confirm('저장된 실적 데이터를 모두 초기화하시겠습니까?')) return;
+  clearStoredActuals();
+  rebuildDataFromActuals();
+  reRenderAll();
+  setUploadStatus('실적 데이터가 초기화되었습니다.', 'var(--text-muted)');
+  updateUploadInfo();
+}
+
+/* 업로드 영역 상태 표시 업데이트 */
+function updateUploadInfo() {
+  const stored = loadStoredActuals();
+  const months = Object.keys(stored).sort((a,b) => parseInt(a)-parseInt(b));
+  const infoEl = document.getElementById('uploadMonthInfo');
+  if (!infoEl) return;
+  if (months.length === 0) {
+    infoEl.textContent = '저장된 실적 없음';
+    infoEl.style.color = 'var(--text-muted)';
+  } else {
+    infoEl.textContent = `누적 실적: ${months.join(', ')}`;
+    infoEl.style.color = 'var(--teal)';
+  }
+}
+
 /* ── 실적 파일 업로드 ── */
 function handleDrop(e) {
   e.preventDefault();
@@ -1774,69 +2017,58 @@ async function uploadActual(file) {
   const spinner = document.getElementById('uploadSpinner');
   spinner.style.display = 'block';
   area.style.pointerEvents = 'none';
-  setUploadStatus(`⏳ ${file.name} 처리 중... (데이터 재생성 중)`, 'var(--text-muted)');
+  setUploadStatus(`⏳ ${file.name} 처리 중...`, 'var(--text-muted)');
 
   try {
-    const form = new FormData();
-    form.append('file', file);
+    // SheetJS로 클라이언트 사이드 파싱
+    const buffer = await file.arrayBuffer();
+    const wb     = XLSX.read(buffer, { type: 'array', cellDates: false });
+    const newRows = parseActualXlsx(wb);
 
-    const res  = await fetch('/upload-actual', { method: 'POST', body: form });
-    const json = await res.json();
-
-    if (!json.ok) {
-      setUploadStatus(`❌ 오류: ${json.error}`, 'var(--red)');
+    if (newRows.length === 0) {
+      setUploadStatus('❌ 데이터를 찾을 수 없습니다. SAP 실적 파일인지 확인하세요.', 'var(--red)');
       spinner.style.display = 'none';
       area.style.pointerEvents = '';
       return;
     }
 
-    const dept = json.dept || '환경파트';
-    setUploadStatus(`✅ ${json.message} | 감지된 파트: ${dept}`, 'var(--teal)');
+    // 이번 파일에 있는 월 → localStorage 해당 월 교체 (누적)
+    const fileMonths = [...new Set(newRows.map(r => r.month))].sort((a,b)=>parseInt(a)-parseInt(b));
+    const stored = loadStoredActuals();
+    for (const m of fileMonths) {
+      stored[m] = newRows.filter(r => r.month === m);
+    }
+    saveStoredActuals(stored);
 
-    // 챗봇에 업로드 결과 알림 메시지
+    // DATA 재계산
+    rebuildDataFromActuals();
+
+    // 전체 재렌더
+    reRenderAll();
+
+    const dept = detectDeptFromFile(file.name);
+    switchDeptByName(dept);
+
+    const allMonths = Object.keys(stored).sort((a,b)=>parseInt(a)-parseInt(b));
+    setUploadStatus(`✅ 반영 완료 | 이번: ${fileMonths.join(', ')} | 누적: ${allMonths.join(', ')}`, 'var(--teal)');
+    updateUploadInfo();
+
     appendMsg('assistant',
       `📂 **실적 파일 업로드 완료**\n\n` +
-      `- 파일명: ${json.filename}\n` +
-      `- 반영 월: ${(json.actual_months || []).join(', ')}\n` +
+      `- 파일명: ${file.name}\n` +
+      `- 이번 파일 월: **${fileMonths.join(', ')}**\n` +
+      `- 누적 실적 월: **${allMonths.join(', ')}**\n` +
       `- 감지된 파트: **${dept}**\n\n` +
-      (json.data ? `데이터를 갱신하고 해당 파트 탭으로 이동합니다.` : `데이터를 재생성하고 해당 파트 탭으로 이동합니다.`)
+      `새로고침 없이 데이터가 갱신되었습니다. 다음 파일을 올리면 해당 월이 추가 반영됩니다.`
     );
 
-    // Vercel 환경: 서버가 data를 JSON으로 반환하면 새로고침 없이 메모리 갱신
-    if (json.data) {
-      // BUDGET_DATA 인메모리 교체
-      Object.assign(DATA, json.data);
-      // 렌더 캐시 초기화 → 재렌더
-      Object.keys(_rendered).forEach(k => delete _rendered[k]);
-      // 상단 카드 갱신
-      renderSummary();
-      // 현재 활성 탭 재렌더
-      const activeTab = document.querySelector('.tab-panel.active')?.id?.replace('tab-', '');
-      if (activeTab === 'drug')     { _rendered.drug = true; renderDrug(); }
-      if (activeTab === 'supplies') { _rendered.supplies = true; renderSupplies(); }
-      if (activeTab === 'monthly')  renderMonthly();
-      // 파트 탭 이동
-      switchDeptByName(dept);
-      spinner.style.display = 'none';
-      area.style.pointerEvents = '';
-    } else {
-      // 로컬 Flask 서버: 페이지 새로고침으로 budget_data.js 재로드
-      setTimeout(() => {
-        const notice = document.createElement('div');
-        notice.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;color:#fff;font-size:1.1rem;font-weight:700;flex-direction:column;gap:12px';
-        notice.innerHTML = `<div>✅ 데이터 업데이트 완료 — 페이지를 새로고침합니다...</div><div style="font-size:.85rem;opacity:.8">${dept} 탭으로 자동 이동</div>`;
-        document.body.appendChild(notice);
-        const url = new URL(window.location.href);
-        url.searchParams.set('dept', dept);
-        setTimeout(() => window.location.replace(url.toString()), 800);
-      }, 1200);
-    }
-
   } catch(e) {
-    setUploadStatus('⚠️ 실적 업로드는 로컬 환경(python server.py)에서만 지원됩니다. 현재 표시된 데이터는 최근 배포 기준입니다.', 'var(--amber)');
-    spinner.style.display = 'none';
-    area.style.pointerEvents = '';
+    setUploadStatus(`❌ 처리 오류: ${e.message}`, 'var(--red)');
+    console.error(e);
   }
+
+  spinner.style.display = 'none';
+  area.style.pointerEvents = '';
 }
 
 function setUploadStatus(msg, color) {
