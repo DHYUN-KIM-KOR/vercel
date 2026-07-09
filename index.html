@@ -1,806 +1,2063 @@
-<!doctype html>
-<title>Gemini Chat</title>
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>소각로 간접비 예산 현황</title>
 <style>
+/* ── 토큰 ── */
+:root {
+  --navy:       #1E3A5F;
+  --navy-mid:   #2B5080;
+  --amber:      #D97706;
+  --amber-bg:   #FEF3C7;
+  --teal:       #047857;
+  --teal-bg:    #D1FAE5;
+  --red:        #B91C1C;
+  --red-bg:     #FEE2E2;
+  --bg:         #EEF2F7;
+  --surface:    #FFFFFF;
+  --surface2:   #F5F8FC;
+  --border:     #CBD5E1;
+  --text:       #0F2137;
+  --text-muted: #5A7290;
+  --shadow:     0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:  0 4px 12px rgba(0,0,0,.10);
+  --radius:     8px;
+}
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg:         #0C0E1A;
-    --surface:    #13162A;
-    --surface-2:  #1A1E35;
-    --border:     #1E2240;
-    --border-2:   #2A2F55;
-    --accent:     #00C9A7;
-    --accent-dim: #00C9A715;
-    --accent-mid: #00C9A730;
-    --text:       #DDE1F0;
-    --text-2:     #8891B0;
-    --text-3:     #4A5270;
-    --user-bg:    #0E2234;
-    --user-border:#1A4060;
-    --error:      #FF6B6B;
-    --error-dim:  #FF6B6B15;
-    --radius:     12px;
-    --radius-sm:  8px;
-    --radius-lg:  16px;
-    --font-ui:    -apple-system, 'Segoe UI', system-ui, sans-serif;
-    --font-mono:  'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+    --bg:         #0B1828;
+    --surface:    #122035;
+    --surface2:   #0D1B2A;
+    --border:     #1E3A5F;
+    --text:       #E2EAF4;
+    --text-muted: #7A9BBF;
+    --shadow:     0 1px 3px rgba(0,0,0,.4);
+    --shadow-md:  0 4px 12px rgba(0,0,0,.5);
+    --amber-bg:   #2D1E00;
+    --teal-bg:    #022C1A;
+    --red-bg:     #2A0A0A;
   }
+}
+:root[data-theme="dark"] {
+  --bg:#0B1828; --surface:#122035; --surface2:#0D1B2A;
+  --border:#1E3A5F; --text:#E2EAF4; --text-muted:#7A9BBF;
+  --shadow:0 1px 3px rgba(0,0,0,.4); --shadow-md:0 4px 12px rgba(0,0,0,.5);
+  --amber-bg:#2D1E00; --teal-bg:#022C1A; --red-bg:#2A0A0A;
+}
+:root[data-theme="light"] {
+  --bg:#EEF2F7; --surface:#FFFFFF; --surface2:#F5F8FC;
+  --border:#CBD5E1; --text:#0F2137; --text-muted:#5A7290;
+  --shadow:0 1px 3px rgba(0,0,0,.08); --shadow-md:0 4px 12px rgba(0,0,0,.10);
+  --amber-bg:#FEF3C7; --teal-bg:#D1FAE5; --red-bg:#FEE2E2;
+}
 
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg:         #F0F2FA;
-      --surface:    #FFFFFF;
-      --surface-2:  #F5F7FF;
-      --border:     #DDE1F0;
-      --border-2:   #C8CEEA;
-      --accent:     #00A88C;
-      --accent-dim: #00A88C12;
-      --accent-mid: #00A88C25;
-      --text:       #1A1E35;
-      --text-2:     #5A6380;
-      --text-3:     #9AA0BC;
-      --user-bg:    #E8F5F2;
-      --user-border:#B8E0D8;
-      --error:      #D44;
-      --error-dim:  #DD444415;
-    }
-  }
+/* ── 기초 ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: 'Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+button { cursor: pointer; font-family: inherit; }
+input  { font-family: inherit; }
+.num { font-variant-numeric: tabular-nums; }
 
-  :root[data-theme="dark"] {
-    --bg:         #0C0E1A;
-    --surface:    #13162A;
-    --surface-2:  #1A1E35;
-    --border:     #1E2240;
-    --border-2:   #2A2F55;
-    --accent:     #00C9A7;
-    --accent-dim: #00C9A715;
-    --accent-mid: #00C9A730;
-    --text:       #DDE1F0;
-    --text-2:     #8891B0;
-    --text-3:     #4A5270;
-    --user-bg:    #0E2234;
-    --user-border:#1A4060;
-    --error:      #FF6B6B;
-    --error-dim:  #FF6B6B15;
-  }
+/* ── 헤더 ── */
+header {
+  background: var(--navy);
+  color: #fff;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-logo {
+  height: 28px;
+  display: flex; align-items: center;
+}
+.header-title { font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+.header-sub   { font-size: .75rem; opacity: .65; margin-top: 1px; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.theme-btn {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.2);
+  color: #fff;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: .78rem;
+  transition: background .15s;
+}
+.theme-btn:hover { background: rgba(255,255,255,.22); }
+/* ── 파트 탭 바 ── */
+.dept-bar {
+  position: sticky;
+  top: 56px;
+  z-index: 99;
+  background: var(--navy-mid);
+  display: flex;
+  gap: 2px;
+  padding: 0 24px;
+  border-bottom: 2px solid rgba(255,255,255,.1);
+}
+.dept-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,.6);
+  font-size: .82rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: color .15s, border-color .15s;
+}
+.dept-btn:hover { color: rgba(255,255,255,.9); }
+.dept-btn.active { color: #fff; border-bottom-color: #fff; }
 
-  :root[data-theme="light"] {
-    --bg:         #F0F2FA;
-    --surface:    #FFFFFF;
-    --surface-2:  #F5F7FF;
-    --border:     #DDE1F0;
-    --border-2:   #C8CEEA;
-    --accent:     #00A88C;
-    --accent-dim: #00A88C12;
-    --accent-mid: #00A88C25;
-    --text:       #1A1E35;
-    --text-2:     #5A6380;
-    --text-3:     #9AA0BC;
-    --user-bg:    #E8F5F2;
-    --user-border:#B8E0D8;
-    --error:      #D44;
-    --error-dim:  #DD444415;
-  }
+.base-badge {
+  font-size: .72rem;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 20px;
+  padding: 3px 10px;
+  color: rgba(255,255,255,.75);
+}
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* ── 레이아웃 ── */
+.main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
 
-  html, body {
-    height: 100%;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-ui);
-    font-size: 15px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
+/* ── 요약 카드 ── */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+@media (max-width: 700px) { .summary-grid { grid-template-columns: 1fr; } }
 
-  .app {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    max-width: 860px;
-    margin: 0 auto;
-  }
+.summary-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  border-left: 4px solid var(--navy-mid);
+  position: relative;
+  overflow: hidden;
+}
+.summary-card.ok   { border-left-color: #059669; }
+.summary-card.warn { border-left-color: #D97706; }
+.summary-card.over { border-left-color: #B91C1C; }
 
-  /* ── Header ── */
-  .header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-    flex-shrink: 0;
-  }
+.card-label {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.card-remaining {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.card-remaining.ok   { color: #059669; }
+.card-remaining.warn { color: #D97706; }
+.card-remaining.over { color: #B91C1C; }
+.card-bar-wrap {
+  margin-top: 10px;
+  height: 5px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.card-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .6s ease;
+}
+.card-bar.ok   { background: #059669; }
+.card-bar.warn { background: #D97706; }
+.card-bar.over { background: #B91C1C; width: 100% !important; }
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: .75rem;
+  color: var(--text-muted);
+}
 
-  .header-logo {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: var(--accent-mid);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
+/* ── 탭 ── */
+.tabs { display: flex; gap: 2px; margin-bottom: 16px; }
+.tab-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  padding: 9px 18px;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all .15s;
+}
+.tab-btn:hover { color: var(--text); background: var(--surface2); }
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--navy);
+  border-color: var(--border);
+  border-bottom-color: var(--surface);
+  position: relative;
+  z-index: 1;
+}
+.tab-panel {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0 var(--radius) var(--radius) var(--radius);
+  box-shadow: var(--shadow);
+}
+.tab-panel.active { display: block; }
 
-  .header-info { flex: 1; min-width: 0; }
+/* ── 테이블 공통 ── */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8rem;
+}
+thead th {
+  background: var(--surface2);
+  padding: 10px 14px;
+  text-align: right;
+  font-weight: 700;
+  font-size: .72rem;
+  letter-spacing: .03em;
+  color: var(--text-muted);
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+thead th:first-child { text-align: left; }
+tbody td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+tbody td:first-child { text-align: left; color: var(--text); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
 
-  .header-title {
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--text);
-  }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.badge-ok   { background: var(--teal-bg);  color: var(--teal); }
+.badge-over { background: var(--red-bg);   color: var(--red);  }
+.badge-plan { background: var(--surface2); color: var(--text-muted); }
 
-  .model-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: var(--accent);
-    background: var(--accent-dim);
-    border: 1px solid var(--accent-mid);
-    border-radius: 4px;
-    padding: 1px 6px;
-    margin-top: 1px;
-    letter-spacing: 0.02em;
-  }
+/* ── 월별 탭 내부 ── */
+.month-section { padding: 20px 24px 8px; }
+.month-section + .month-section { border-top: 1px solid var(--border); }
+.section-title {
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
 
-  .model-badge::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    animation: pulse 2s ease-in-out infinite;
-  }
+/* ── 품목별 탭 ── */
+.item-group { padding: 20px 24px 12px; }
+.item-group + .item-group { border-top: 1px solid var(--border); }
+.item-group-title {
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.item-group-title span {
+  font-size: .72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
 
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-  }
+/* ── 업로드 영역 ── */
+#uploadArea.drag-over {
+  border-color: var(--navy);
+  background: color-mix(in srgb, var(--navy) 6%, transparent);
+}
+#uploadArea:hover { border-color: var(--navy-mid); }
 
-  .header-actions { display: flex; gap: 8px; align-items: center; }
+/* ── 약품 서브탭 ── */
+.sub-tab-bar {
+  display: flex; gap: 4px; padding: 14px 20px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+  flex-wrap: wrap;
+}
+.sub-tab-btn {
+  padding: 6px 14px; font-size: .75rem; font-weight: 600;
+  border: 1px solid var(--border); border-bottom: none;
+  border-radius: 6px 6px 0 0; background: var(--surface);
+  color: var(--text-muted); cursor: pointer; transition: .15s;
+}
+.sub-tab-btn:hover { color: var(--navy); background: var(--bg); }
+.sub-tab-btn.active { background: var(--surface); color: var(--navy); border-color: var(--navy); border-bottom: 2px solid var(--surface); margin-bottom: -1px; }
+.sub-tab-btn.future-tab { color: var(--text-muted); font-style: italic; }
 
-  .btn-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--text-2);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
-  }
+/* ── 약품 매트릭스 테이블 ── */
+.drug-matrix { border-collapse: collapse; font-size: .78rem; }
+.drug-matrix th, .drug-matrix td { border: 1px solid var(--border); padding: 5px 8px; white-space: nowrap; }
+.drug-matrix th { background: var(--surface2); font-weight: 700; text-align: center; font-size: .74rem; }
+.drug-name { font-weight: 600; vertical-align: middle; font-size: .78rem; min-width: 150px; }
+.row-label { font-size: .72rem; font-weight: 700; text-align: center; color: var(--text-muted); background: var(--surface2); }
+.cell-budget { color: var(--navy-mid); }
+.cell-actual { color: var(--text); }
+.cell-rem    { }
+.drug-row-b td { background: color-mix(in srgb, var(--surface) 96%, var(--navy) 4%); }
+.drug-row-a td { background: var(--surface); }
+.drug-row-r td { background: color-mix(in srgb, var(--surface) 96%, var(--teal) 4%); }
+.drug-row-n td { background: color-mix(in srgb, var(--surface) 94%, var(--amber) 6%); }
+.drug-row-n .note-cell { font-size: .72rem; white-space: normal; word-break: keep-all; max-width: 120px; }
+.drug-matrix tbody tr:first-child td { border-top: 2px solid var(--border); }
+.note-cell { font-size: .74rem; color: var(--text-muted); vertical-align: middle; max-width: 200px; white-space: normal; word-break: keep-all; }
+.note-cell.reclass { color: var(--amber); font-weight: 600; }
 
-  .btn-icon:hover {
-    background: var(--surface-2);
-    color: var(--text);
-    border-color: var(--border-2);
-  }
+/* ── 챗봇 탭 ── */
+.chat-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 580px;
+}
+.api-bar {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface2);
+  border-radius: 0 var(--radius) 0 0;
+}
+.api-label {
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.api-input {
+  flex: 1;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: .82rem;
+  outline: none;
+  transition: border-color .15s;
+}
+.api-input:focus { border-color: var(--navy-mid); }
+.api-save-btn {
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-size: .78rem;
+  font-weight: 700;
+  transition: background .15s;
+}
+.api-save-btn:hover { background: var(--navy-mid); }
 
-  /* ── Messages ── */
-  .messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 24px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    scroll-behavior: smooth;
-  }
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chat-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  gap: 6px;
+}
+.chat-empty-icon { font-size: 2rem; opacity: .4; }
+.chat-empty-text { font-size: .82rem; }
+.example-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.pill {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: .78rem;
+  color: var(--navy);
+  cursor: pointer;
+  transition: all .15s;
+}
+.pill:hover {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
 
-  .messages::-webkit-scrollbar { width: 5px; }
-  .messages::-webkit-scrollbar-track { background: transparent; }
-  .messages::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; }
+.msg { display: flex; gap: 10px; max-width: 90%; }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.msg-bubble {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 12px 3px;
+  padding: 10px 14px;
+  font-size: .82rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.msg.user .msg-bubble {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+  border-radius: 12px 12px 3px 12px;
+}
+.msg-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .9rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.msg.assistant .msg-avatar { background: var(--navy); color: #fff; }
+.msg.user      .msg-avatar { background: var(--border); }
 
-  /* Welcome state */
-  .welcome {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 16px;
-    padding: 40px 20px;
-    color: var(--text-2);
-  }
+.typing-dots span {
+  display: inline-block;
+  width: 6px; height: 6px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  margin: 0 2px;
+  animation: blink 1.2s infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: .2s; }
+.typing-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
 
-  .welcome-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 16px;
-    background: var(--accent-dim);
-    border: 1px solid var(--accent-mid);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 4px;
-  }
+.chat-input-row {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.chat-textarea {
+  flex: 1;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: .82rem;
+  resize: none;
+  outline: none;
+  line-height: 1.4;
+  max-height: 100px;
+  transition: border-color .15s;
+  font-family: inherit;
+}
+.chat-textarea:focus { border-color: var(--navy-mid); }
+.send-btn {
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+  transition: background .15s;
+}
+.send-btn:hover:not(:disabled) { background: var(--navy-mid); }
+.send-btn:disabled { opacity: .4; cursor: default; }
+.clear-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 8px;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .9rem;
+  transition: all .15s;
+}
+.clear-btn:hover { background: var(--red-bg); color: var(--red); border-color: var(--red); }
 
-  .welcome h2 {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    color: var(--text);
-  }
-
-  .welcome p {
-    font-size: 14px;
-    max-width: 320px;
-    line-height: 1.6;
-  }
-
-  .suggestion-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 8px;
-    width: 100%;
-    max-width: 500px;
-  }
-
-  .suggestion {
-    padding: 12px 14px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-2);
-    font-size: 13px;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
-    line-height: 1.4;
-  }
-
-  .suggestion:hover {
-    background: var(--surface-2);
-    border-color: var(--border-2);
-    color: var(--text);
-  }
-
-  /* Message bubbles */
-  .message {
-    display: flex;
-    gap: 12px;
-    animation: msgIn 0.2s ease-out both;
-  }
-
-  @keyframes msgIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .message { animation: none; }
-  }
-
-  .message.user { flex-direction: row-reverse; }
-
-  .avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
-    margin-top: 2px;
-  }
-
-  .message.user .avatar {
-    background: var(--user-bg);
-    border: 1px solid var(--user-border);
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 11px;
-  }
-
-  .message.assistant .avatar {
-    background: var(--accent-dim);
-    border: 1px solid var(--accent-mid);
-  }
-
-  .bubble {
-    max-width: min(72%, 560px);
-    border-radius: var(--radius);
-    padding: 12px 16px;
-    font-size: 14.5px;
-    line-height: 1.7;
-  }
-
-  .message.user .bubble {
-    background: var(--user-bg);
-    border: 1px solid var(--user-border);
-    border-top-right-radius: 4px;
-    color: var(--text);
-  }
-
-  .message.assistant .bubble {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-top-left-radius: 4px;
-    color: var(--text);
-  }
-
-  .bubble p { margin-bottom: 10px; }
-  .bubble p:last-child { margin-bottom: 0; }
-  .bubble strong { font-weight: 600; }
-  .bubble em { font-style: italic; }
-
-  .bubble code {
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 1px 5px;
-  }
-
-  .bubble pre {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
-    overflow-x: auto;
-    margin: 10px 0;
-  }
-
-  .bubble pre code {
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: 12.5px;
-    line-height: 1.6;
-  }
-
-  .bubble ul, .bubble ol { padding-left: 20px; margin-bottom: 10px; }
-  .bubble li { margin-bottom: 4px; }
-
-  .bubble h1, .bubble h2, .bubble h3 {
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 6px;
-    margin-top: 14px;
-    color: var(--text);
-  }
-
-  .bubble h1:first-child,
-  .bubble h2:first-child,
-  .bubble h3:first-child { margin-top: 0; }
-
-  .bubble h1 { font-size: 18px; }
-  .bubble h2 { font-size: 16px; }
-  .bubble h3 { font-size: 14.5px; }
-
-  .bubble blockquote {
-    border-left: 3px solid var(--accent-mid);
-    padding-left: 12px;
-    color: var(--text-2);
-    margin: 10px 0;
-  }
-
-  .cursor {
-    display: inline-block;
-    width: 2px;
-    height: 1em;
-    background: var(--accent);
-    vertical-align: text-bottom;
-    margin-left: 2px;
-    animation: blink 0.7s step-end infinite;
-  }
-
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-  }
-
-  .bubble.error {
-    background: var(--error-dim);
-    border-color: var(--error);
-    color: var(--error);
-    font-size: 13.5px;
-  }
-
-  /* ── Composer ── */
-  .composer-wrap {
-    padding: 14px 20px 20px;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-    flex-shrink: 0;
-  }
-
-  .composer {
-    display: flex;
-    gap: 10px;
-    align-items: flex-end;
-    background: var(--surface-2);
-    border: 1px solid var(--border-2);
-    border-radius: var(--radius);
-    padding: 10px 10px 10px 16px;
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-
-  .composer:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-dim);
-  }
-
-  .composer-input {
-    flex: 1;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: var(--text);
-    font-family: var(--font-ui);
-    font-size: 14.5px;
-    line-height: 1.55;
-    resize: none;
-    max-height: 180px;
-    min-height: 24px;
-  }
-
-  .composer-input::placeholder { color: var(--text-3); }
-
-  .send-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
-    border: none;
-    background: var(--accent);
-    color: #001A14;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: opacity 0.15s, transform 0.1s;
-  }
-
-  .send-btn:hover:not(:disabled) { opacity: 0.85; }
-  .send-btn:active:not(:disabled) { transform: scale(0.93); }
-  .send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-  .send-btn.stop { background: var(--error); color: white; }
-
-  .composer-hint {
-    font-size: 11.5px;
-    color: var(--text-3);
-    margin-top: 8px;
-    text-align: center;
-    font-family: var(--font-mono);
-  }
+/* ── 알림 ── */
+.notice {
+  background: var(--amber-bg);
+  border: 1px solid #FCD34D;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: .78rem;
+  color: var(--amber);
+  margin: 12px 20px 0;
+}
 </style>
+</head>
+<body>
 
-<div class="app">
-
-  <header class="header">
+<header>
+  <div class="header-left">
     <div class="header-logo">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L2 7l10 5 10-5-10-5z" fill="var(--accent)" opacity="0.9"/>
-        <path d="M2 17l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
-        <path d="M2 12l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+      <svg width="90" height="28" viewBox="0 0 90 28" xmlns="http://www.w3.org/2000/svg">
+        <!-- 파란 사각형 (위) -->
+        <rect x="0" y="1" width="11" height="11" fill="#1B5FAA"/>
+        <!-- 초록 사각형 (아래) -->
+        <rect x="0" y="16" width="11" height="11" fill="#4A9B3A"/>
+        <!-- Hansol 텍스트 -->
+        <text x="18" y="20" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#ffffff" letter-spacing="-0.3">Hansol</text>
       </svg>
     </div>
-    <div class="header-info">
-      <div class="header-title">Gemini Chat</div>
-      <div class="model-badge">gemini-2.5-flash</div>
+    <div>
+      <div class="header-title">한솔제지 대전공장</div>
     </div>
-    <div class="header-actions">
-      <button class="btn-icon" id="themeBtn" title="테마 전환" aria-label="테마 전환">
-        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-        </svg>
-        <svg id="themeIconMoon" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-      </button>
-      <button class="btn-icon" id="clearBtn" title="대화 초기화" aria-label="대화 초기화">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
-          <path d="M9 6V4h6v2"/>
-        </svg>
-      </button>
-    </div>
-  </header>
+  </div>
+  <div class="header-right">
+    <button class="theme-btn" onclick="toggleTheme()">🌙 테마</button>
+  </div>
+</header>
 
-  <div class="messages" id="messages">
-    <div class="welcome" id="welcome">
-      <div class="welcome-icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2L2 7l10 5 10-5-10-5z" fill="var(--accent)" opacity="0.9"/>
-          <path d="M2 17l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-          <path d="M2 12l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
-        </svg>
+<!-- 파트 탭 바 -->
+<div class="dept-bar">
+  <button class="dept-btn active" onclick="switchDept('환경파트', this)">🌿 환경파트</button>
+  <!-- 추가 파트 탭은 여기에: <button class="dept-btn" onclick="switchDept('OO파트', this)">OO파트</button> -->
+</div>
+
+<div class="main" id="dept-환경파트">
+
+  <!-- 요약 카드 -->
+  <div class="summary-grid" id="summaryGrid"></div>
+
+  <!-- 탭 -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('monthly',  this)">📅 월별 예산·실적</button>
+    <button class="tab-btn"        onclick="switchTab('drug',     this)">🏭 약품</button>
+    <button class="tab-btn"        onclick="switchTab('supplies', this)">💰 소모품·저장품</button>
+    <button class="tab-btn"        onclick="switchTab('plan',     this)">📋 지출 계획</button>
+    <button class="tab-btn"        onclick="switchTab('chat',     this)">💬 예산 챗봇</button>
+  </div>
+
+  <!-- 월별 탭 -->
+  <div class="tab-panel active" id="tab-monthly">
+    <div id="monthlyContent"></div>
+  </div>
+
+  <!-- 약품 탭 -->
+  <div class="tab-panel" id="tab-drug">
+    <div id="drugContent"></div>
+  </div>
+
+  <!-- 소모품·저장품 통합 탭 -->
+  <div class="tab-panel" id="tab-supplies">
+    <div id="suppliesContent"></div>
+  </div>
+
+  <!-- 지출 계획 탭 -->
+  <div class="tab-panel" id="tab-plan">
+    <div class="item-group" style="margin-bottom:16px">
+      <!-- 계획 입력 폼 -->
+      <div style="padding:16px 4px 8px;font-weight:700;font-size:.9rem;color:var(--navy)">새 지출 계획 추가</div>
+      <div style="display:grid;grid-template-columns:110px 1fr 1fr 130px 1fr auto;gap:8px;align-items:end;padding:0 4px 16px;flex-wrap:wrap" id="planForm">
+        <div>
+          <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:3px">사용 예정일</div>
+          <input id="planDate" type="date" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:.82rem">
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:3px">비목</div>
+          <select id="planCat" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:.82rem">
+            <option value="약품">약품</option>
+            <option value="소모품" selected>소모품</option>
+            <option value="저장품">저장품</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:3px">항목명</div>
+          <input id="planItem" type="text" placeholder="예: 정관제 POSIN 추가 구매" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:.82rem">
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:3px">금액 (원)</div>
+          <input id="planAmt" type="number" placeholder="5000000" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:.82rem">
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:3px">비고</div>
+          <input id="planNote" type="text" placeholder="사유 또는 참고사항" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:.82rem">
+        </div>
+        <div>
+          <button onclick="addPlan()" style="padding:6px 16px;background:var(--navy);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:.82rem;white-space:nowrap">+ 추가</button>
+        </div>
       </div>
-      <h2>무엇이든 물어보세요</h2>
-      <p>Gemini 2.5 Flash 모델과 대화를 시작하세요. 질문, 요약, 코드 작성 모두 가능합니다.</p>
-      <div class="suggestion-grid">
-        <button class="suggestion" data-text="Python으로 간단한 웹 스크래퍼를 만드는 방법을 설명해줘">Python 웹 스크래퍼 만들기</button>
-        <button class="suggestion" data-text="오늘 할 일 목록을 효율적으로 관리하는 방법을 알려줘">할 일 관리 전략 추천</button>
-        <button class="suggestion" data-text="우주의 크기에 대해 쉽게 설명해줘">우주의 크기 쉽게 설명</button>
-        <button class="suggestion" data-text="SQL과 NoSQL 데이터베이스의 차이점을 비교해줘">SQL vs NoSQL 비교</button>
+
+      <!-- 비목별 잔여 현황 -->
+      <div id="planBudgetSummary"></div>
+    </div>
+
+    <!-- 계획 기록 목록 -->
+    <div class="item-group">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 4px 12px">
+        <div style="font-weight:700;font-size:.9rem;color:var(--navy)">지출 계획 기록</div>
+        <div style="font-size:.72rem;color:var(--text-muted)">※ 계획 금액은 잔여예산 계산에 반영됩니다</div>
       </div>
+      <div id="planList"></div>
     </div>
   </div>
 
-  <div class="composer-wrap">
-    <div class="composer">
-      <textarea
-        class="composer-input"
-        id="composerInput"
-        placeholder="메시지를 입력하세요…"
-        rows="1"
-        aria-label="메시지 입력"
-      ></textarea>
-      <button class="send-btn" id="sendBtn" disabled aria-label="전송">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-        </svg>
-      </button>
+  <!-- 챗봇 탭 -->
+  <div class="tab-panel" id="tab-chat">
+    <div class="chat-wrap">
+      <div class="api-bar">
+        <div class="api-label">OpenAI API Key</div>
+        <input class="api-input" id="apiKeyInput" type="password" placeholder="sk-..." />
+        <button class="api-save-btn" onclick="saveKey()">저장</button>
+      </div>
+
+      <!-- 실적 파일 업로드 영역 -->
+      <div id="uploadArea"
+        ondragover="event.preventDefault();this.classList.add('drag-over')"
+        ondragleave="this.classList.remove('drag-over')"
+        ondrop="handleDrop(event)"
+        onclick="document.getElementById('actualFileInput').click()"
+        style="margin:0 0 2px;padding:14px 20px;border:2px dashed var(--border);border-radius:8px;
+               cursor:pointer;display:flex;align-items:center;gap:14px;
+               background:var(--surface2);transition:border-color .2s,background .2s">
+        <div style="font-size:1.4rem;flex-shrink:0">📂</div>
+        <div>
+          <div style="font-weight:600;font-size:.85rem">월별 실적 파일 업로드</div>
+          <div id="uploadStatus" style="font-size:.75rem;color:var(--text-muted);margin-top:2px">
+            .xlsx 파일을 여기에 드래그하거나 클릭하여 선택 — 업로드 후 전체 탭이 자동 갱신됩니다
+          </div>
+        </div>
+        <div id="uploadSpinner" style="display:none;margin-left:auto">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+        <input id="actualFileInput" type="file" accept=".xlsx" style="display:none"
+               onchange="uploadActual(this.files[0])">
+      </div>
+
+      <div id="apiNotice" style="display:none">
+        <div class="notice">⚠️ API Key를 먼저 입력하고 저장해주세요.</div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-empty" id="chatEmpty">
+          <div class="chat-empty-icon">💬</div>
+          <div class="chat-empty-text">예산 관련 질문을 입력하세요</div>
+          <div class="example-pills" id="examplePills"></div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <textarea class="chat-textarea" id="chatInput" rows="1"
+          placeholder="예: 소석회 잔여 예산이 얼마야?"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="clear-btn" title="대화 초기화" onclick="clearChat()">🗑</button>
+        <button class="send-btn"  id="sendBtn" onclick="sendMessage()">➤</button>
+      </div>
     </div>
-    <div class="composer-hint">Enter↵ 전송 &nbsp;·&nbsp; Shift+Enter 줄바꿈</div>
   </div>
 
 </div>
 
 <script>
-let history = [];
-let controller = null;
-let isStreaming = false;
+/* ── 내장 데이터 ── */
+</script>
+<script src="budget_data.js?v=24" charset="utf-8"></script>
+<script>
+const DATA = BUDGET_DATA;
+const CATS = Object.keys(DATA.summary);
+const MONTHS_ALL = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const ACTUAL_MONTHS = new Set(['1월','2월','3월','4월','5월','6월']);
 
-const messages      = document.getElementById('messages');
-const welcome       = document.getElementById('welcome');
-const input         = document.getElementById('composerInput');
-const sendBtn       = document.getElementById('sendBtn');
-const clearBtn      = document.getElementById('clearBtn');
-const themeBtn      = document.getElementById('themeBtn');
-const themeIconSun  = document.getElementById('themeIconSun');
-const themeIconMoon = document.getElementById('themeIconMoon');
+/* ── 유틸 ── */
+const fmt = v => Math.round(v / 1000).toLocaleString('ko-KR');
+const pct = (a, b) => b > 0 ? Math.min(100, (a / b) * 100) : 0;
 
-// ── Theme ──────────────────────────────────────────────────────────────
-let theme = localStorage.getItem('theme') || 'auto';
-applyTheme();
-
-function applyTheme() {
-  const isDark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  themeIconSun.style.display  = isDark  ? 'block' : 'none';
-  themeIconMoon.style.display = !isDark ? 'block' : 'none';
+function statusClass(rem) {
+  const r = rem / 1e6;
+  if (r < 0)   return 'over';
+  if (r < 50)  return 'warn';
+  return 'ok';
 }
 
-themeBtn.addEventListener('click', () => {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  theme = isDark ? 'light' : 'dark';
-  localStorage.setItem('theme', theme);
-  applyTheme();
-});
+/* ── 요약 카드 ── */
+function renderSummary() {
+  const g = document.getElementById('summaryGrid');
 
-// ── Suggestions ────────────────────────────────────────────────────────
-document.querySelectorAll('.suggestion').forEach(btn => {
-  btn.addEventListener('click', () => {
-    input.value = btn.dataset.text;
-    autoResize();
-    sendMessage();
-  });
-});
+  // 약품 카드
+  const drugCard = (() => {
+    const d = DATA.summary['약품'];
+    const rem = d.remaining;
+    const sc = statusClass(rem);
+    return `
+      <div class="summary-card ${sc}">
+        <div class="card-label">약품</div>
+        <div class="card-remaining ${sc}">${rem >= 0 ? '+' : '-'}${fmt(Math.abs(rem))} 천원</div>
+        <div class="card-bar-wrap"><div class="card-bar ${sc}" style="width:${pct(d.cumulative_actual,d.annual_budget)}%"></div></div>
+        <div class="card-meta">
+          <span class="num">실적 ${fmt(d.cumulative_actual)} 천원</span>
+          <span class="num">예산 ${fmt(d.annual_budget)} 천원</span>
+        </div>
+      </div>`;
+  })();
 
-// ── Input ──────────────────────────────────────────────────────────────
-input.addEventListener('input', () => {
-  autoResize();
-  sendBtn.disabled = !input.value.trim() || isStreaming;
-});
+  // 소모품+저장품 통합 카드
+  const combinedCard = (() => {
+    const ds = DATA.summary['소모품'];
+    const dz = DATA.summary['저장품'];
+    const totalBudget  = ds.annual_budget + dz.annual_budget;
+    const totalActual  = ds.cumulative_actual + dz.cumulative_actual;
+    const totalRem     = totalBudget - totalActual;
+    const sc = statusClass(totalRem);
+    return `
+      <div class="summary-card ${sc}">
+        <div class="card-label">소모품·저장품 <span style="font-size:.7rem;color:var(--text-muted)">(통합)</span></div>
+        <div class="card-remaining ${sc}">${totalRem >= 0 ? '+' : '-'}${fmt(Math.abs(totalRem))} 천원</div>
+        <div class="card-bar-wrap"><div class="card-bar ${sc}" style="width:${pct(totalActual,totalBudget)}%"></div></div>
+        <div class="card-meta">
+          <span class="num">실적 ${fmt(totalActual)} 천원</span>
+          <span class="num">예산 ${fmt(totalBudget)} 천원</span>
+        </div>
+      </div>`;
+  })();
 
-input.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    if (!sendBtn.disabled) sendMessage();
+  g.innerHTML = drugCard + combinedCard;
+}
+
+/* ── 월별 탭 ── */
+function renderMonthly() {
+  const el = document.getElementById('monthlyContent');
+  el.innerHTML = `
+    <div class="sub-tab-bar">
+      <button class="sub-tab-btn active" onclick="switchMonthlyTab('약품', this)">약품</button>
+      <button class="sub-tab-btn" onclick="switchMonthlyTab('소모품·저장품', this)">소모품·저장품</button>
+    </div>
+    <div id="monthlyTabContent"></div>`;
+  renderMonthlySection('약품');
+}
+
+function renderMonthlySection(key) {
+  const cats = key === '약품' ? ['약품'] : ['소모품', '저장품'];
+  document.getElementById('monthlyTabContent').innerHTML = cats.map(cat => {
+    const d = DATA.summary[cat];
+    const rows = MONTHS_ALL.map(m => {
+      const b    = d.monthly_budget[m] || 0;
+      const a    = d.monthly_actual[m] || 0;
+      const isAct = ACTUAL_MONTHS.has(m);
+      const diff  = b - a;
+      const badge = !isAct ? '<span class="badge badge-plan">계획</span>'
+                  : diff >= 0 ? '<span class="badge badge-ok">잔여</span>'
+                  :             '<span class="badge badge-over">초과</span>';
+      const diffStr = !isAct ? '-'
+                    : (diff >= 0 ? '' : '▼') + fmt(Math.abs(diff));
+      return `<tr onclick="goToMonthTab('${cat}','${m}')" style="cursor:pointer" title="${cat} ${m} 탭으로 이동">
+        <td style="color:var(--teal);text-decoration:underline;text-underline-offset:3px">${m}</td>
+        <td class="num">${fmt(b)}</td>
+        <td class="num">${isAct ? fmt(a) : '-'}</td>
+        <td class="num" style="color:${!isAct?'inherit':diff>=0?'var(--teal)':'var(--red)'}">${diffStr}</td>
+        <td>${badge}</td>
+      </tr>`;
+    }).join('');
+    return `
+      <div class="month-section">
+        <div class="section-title">${cat}</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th style="text-align:left">월</th>
+              <th>예산 (천원)</th><th>실적 (천원)</th>
+              <th>잔여/초과 (천원)</th><th>상태</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function switchMonthlyTab(key, btn) {
+  document.querySelectorAll('#monthlyContent .sub-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMonthlySection(key);
+}
+
+/* ── 약품 탭 ── */
+const DRUG_MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const DRUG_ACTUAL_SET = new Set(['1월','2월','3월','4월','5월','6월']);
+const fmtQty = v => v > 0 ? Math.round(v).toLocaleString('ko-KR') + ' kg' : '-';
+const fmtPrice = v => v > 0 ? Math.round(v).toLocaleString('ko-KR') + ' 원/kg' : '-';
+
+// 이월 분석 사용자 결정 저장소 (탭 전환 간 유지)
+const CARRY_DECISIONS = {};
+
+// 수동 재배분: 잔여금을 타 항목 실적에 활용한 내역
+// { month, fromItem: 잔여금 출처 항목명(부분 일치), toItem: 사용 항목명, amount: 원 단위, note: 비고 }
+const SUPPLY_REALLOCATIONS = [
+  {
+    month: '5월',
+    fromItem: '수관(1군,2군)',
+    toItem: '교체 : 유해화학물질 누액감지기',
+    amount: 59800000,
+    note: '교체:유해화학물질 누액감지기 → 2차보일러 수관(1군,2군) 잔여금 활용',
+  },
+];
+
+function toggleCarryConfirm(key) {
+  if (!CARRY_DECISIONS[key]) CARRY_DECISIONS[key] = {};
+  const prev = CARRY_DECISIONS[key].confirmed || false;
+  CARRY_DECISIONS[key].confirmed = !prev;
+  const confirmed = CARRY_DECISIONS[key].confirmed;
+  const row = document.getElementById('carry-row-' + key);
+  if (!row) return;
+  row.style.background = confirmed ? 'color-mix(in srgb,var(--teal) 10%,transparent)' : '';
+  const btn = row.querySelector('.carry-confirm-btn');
+  if (btn) {
+    btn.textContent = confirmed ? '✓ 확정' : '미확정';
+    btn.style.background = confirmed ? 'var(--teal)' : 'var(--surface2)';
+    btn.style.color = confirmed ? '#fff' : 'var(--text-muted)';
+    btn.style.border = confirmed ? 'none' : '1px solid var(--border)';
   }
-});
-
-function autoResize() {
-  input.style.height = 'auto';
-  input.style.height = Math.min(input.scrollHeight, 180) + 'px';
 }
 
-// ── Send / Stop ────────────────────────────────────────────────────────
-sendBtn.addEventListener('click', () => {
-  if (isStreaming) controller?.abort();
-  else sendMessage();
-});
+function setCarryMonth(key, val) {
+  if (!CARRY_DECISIONS[key]) CARRY_DECISIONS[key] = {};
+  CARRY_DECISIONS[key].targetMonth = val;
+}
 
-async function sendMessage() {
-  const text = input.value.trim();
-  if (!text || isStreaming) return;
+// 비고 텍스트에서 +숫자 → 빨강, -숫자 → 파랑 색상 적용
+function colorNote(note) {
+  if (!note || note === '-') return note;
+  if (note.includes('자재그룹')) return `<span style="color:var(--amber);font-weight:600">${note}</span>`;
+  return note.replace(/(수량차|단가차)\s*([+-])(\S+)/g, (_, label, sign, val) => {
+    const col = sign === '+' ? 'var(--red)' : '#2563EB';
+    return `${label} <span style="color:${col};font-weight:700">${sign}${val}</span>`;
+  });
+}
 
-  welcome.classList.add('hidden');
-  history.push({ role: 'user', parts: [{ text }] });
-  appendMessage('user', text);
+function renderDrug() {
+  const el = document.getElementById('drugContent');
+  if (!DATA.drug_detail.length) { el.innerHTML = '<p>데이터 없음</p>'; return; }
 
-  input.value = '';
-  input.style.height = 'auto';
-  sendBtn.disabled = true;
+  el.innerHTML = `
+    <div class="sub-tab-bar">
+      <button class="sub-tab-btn active" onclick="switchDrugTab('all',this)">전체 요약</button>
+      ${DRUG_MONTHS.map(m=>`<button class="sub-tab-btn${DRUG_ACTUAL_SET.has(m)?'':' future-tab'}" onclick="switchDrugTab('${m}',this)">${m}</button>`).join('')}
+    </div>
+    <div id="drugTabContent"></div>`;
 
-  isStreaming = true;
-  controller = new AbortController();
-  updateSendBtn(true);
+  renderDrugAll();
+}
 
-  const assistantBubble = appendMessage('assistant', '');
-  const cursorEl = document.createElement('span');
-  cursorEl.className = 'cursor';
-  assistantBubble.appendChild(cursorEl);
+function switchDrugTab(key, btn) {
+  document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (key === 'all') renderDrugAll();
+  else renderDrugMonth(key);
+}
 
-  let fullText = '';
+/* 전체 요약: 자재명 × 월별 금액 매트릭스 */
+function renderDrugAll() {
+  const bodyRows = DATA.drug_detail.map(item => {
+    const mb = item.monthly_budget || {};
+    const ma = item.monthly_actual || {};
+    const note = item.note || '-';
+    const isReclass = item.is_reclass;
 
-  try {
-    const resp = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: history }),
-      signal: controller.signal,
-    });
+    const bCells = DRUG_MONTHS.map(m => {
+      const v = mb[m] || 0;
+      const bg = DRUG_ACTUAL_SET.has(m) ? '' : 'background:color-mix(in srgb,var(--surface2) 60%,var(--border) 40%);';
+      return `<td class="num cell-budget" style="${bg}">${v > 0 ? fmt(v) : '-'}</td>`;
+    }).join('');
+    const aCells = DRUG_MONTHS.map(m => {
+      const v = ma[m] || 0;
+      if (!DRUG_ACTUAL_SET.has(m)) return `<td class="num" style="color:var(--text-muted);background:color-mix(in srgb,var(--surface2) 60%,var(--border) 40%)">(미집계)</td>`;
+      return `<td class="num cell-actual">${v > 0 ? fmt(v) : '-'}</td>`;
+    }).join('');
+    const rCells = DRUG_MONTHS.map(m => {
+      if (!DRUG_ACTUAL_SET.has(m)) return `<td class="num" style="color:var(--text-muted);background:color-mix(in srgb,var(--surface2) 60%,var(--border) 40%)">(미집계)</td>`;
+      const bv = mb[m] || 0; const av = ma[m] || 0;
+      if (bv === 0 && av === 0) return `<td class="num">-</td>`;
+      const rem = bv - av;
+      const col = rem >= 0 ? 'var(--teal)' : 'var(--red)';
+      return `<td class="num" style="color:${col}">${rem<0?'▼':''}${fmt(Math.abs(rem))}</td>`;
+    }).join('');
 
-    if (!resp.ok) {
-      const err = await resp.json().catch(() => ({}));
-      throw new Error(err?.error || `서버 오류 (${resp.status})`);
+    const mn = item.monthly_note || {};
+    const nCells = DRUG_MONTHS.map(m => {
+      const n = mn[m] || '-';
+      const bg = DRUG_ACTUAL_SET.has(m) ? '' : 'background:color-mix(in srgb,var(--surface2) 60%,var(--border) 40%);';
+      return `<td class="note-cell" style="font-size:.7rem;${bg}">${colorNote(n)}</td>`;
+    }).join('');
+
+    const totalRem = item.remaining;
+    const remCol = totalRem >= 0 ? 'var(--teal)' : 'var(--red)';
+    const budLabel = isReclass ? '<span style="color:var(--text-muted);font-size:.7rem">(자재그룹변경)</span>' : '';
+
+    return `
+      <tr class="drug-row-b">
+        <td class="drug-name" rowspan="4">${item.name}${budLabel}</td>
+        <td class="row-label">예산(천원)</td>
+        ${bCells}
+        <td class="num cell-budget">${item.annual_budget > 0 ? fmt(item.annual_budget) : '-'}</td>
+        <td class="note-cell" rowspan="4" style="vertical-align:middle">${colorNote(note)}</td>
+      </tr>
+      <tr class="drug-row-a">
+        <td class="row-label">실적(천원)</td>${aCells}
+        <td class="num cell-actual">${fmt(item.actual_total)}</td>
+      </tr>
+      <tr class="drug-row-r">
+        <td class="row-label">잔여/초과</td>${rCells}
+        <td class="num" style="color:${remCol}">${totalRem<0?'▼':''}${fmt(Math.abs(totalRem))}</td>
+      </tr>
+      <tr class="drug-row-n">
+        <td class="row-label">비고</td>${nCells}
+        <td class="note-cell">-</td>
+      </tr>`;
+  }).join('');
+
+  document.getElementById('drugTabContent').innerHTML = `
+    <div class="item-group">
+      <div class="item-group-title">약품 전체 <span>월별 예산·실적·잔여 (천원 단위)</span></div>
+      <div class="table-wrap">
+        <table class="drug-matrix">
+          <thead><tr>
+            <th style="text-align:left;min-width:150px">자재명</th>
+            <th style="min-width:50px">구분</th>
+            ${DRUG_MONTHS.map(m=>`<th>${m}</th>`).join('')}
+            <th>연간/누계</th>
+            <th style="text-align:left;min-width:150px">누계 비고</th>
+          </tr></thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* 월별 상세: 자재명 × 수량·단가·금액 */
+function renderDrugMonth(month) {
+  const rows = DATA.drug_detail.map(item => {
+    const bAmt  = (item.monthly_budget     || {})[month] || 0;
+    const aAmt  = (item.monthly_actual     || {})[month] || 0;
+    const bQty  = (item.monthly_budget_qty || {})[month] || 0;
+    const aQty  = (item.monthly_actual_qty || {})[month] || 0;
+    const bPrice = item.budget_price || 0;
+    const aPrice = aQty > 0 ? aAmt / aQty : 0;
+    const rem   = bAmt - aAmt;
+    const note  = (item.monthly_note || {})[month] || '-';
+    const isReclass = item.is_reclass;
+    const remCol = rem >= 0 ? 'var(--teal)' : 'var(--red)';
+    const noteRc = note.includes('자재그룹');
+
+    const isFuture = !DRUG_ACTUAL_SET.has(month);
+    // 재분류 품목: 예산 수량·단가·금액 모두 -
+    const bQtyCell   = isReclass ? '-' : fmtQty(bQty);
+    const bPriceCell = isReclass ? '-' : fmtPrice(bPrice);
+    const bAmtCell   = isReclass ? '-' : (bAmt > 0 ? fmt(bAmt) : '-');
+
+    // 실적: 7월 이후는 미집계
+    const aQtyCell  = isFuture ? '(미집계)' : fmtQty(aQty);
+    const aPriceCell = isFuture ? '(미집계)' : fmtPrice(aPrice);
+    const aAmtCell  = isFuture ? '(미집계)' : (aAmt > 0 ? fmt(aAmt) : '-');
+    const remCell   = isFuture
+      ? '<span style="color:var(--text-muted)">(미집계)</span>'
+      : ((bAmt === 0 && aAmt === 0) ? '-'
+        : `<span style="color:${remCol}">${rem<0?'▼':''}${fmt(Math.abs(rem))}</span>`);
+    const futureBg = isFuture ? 'color:var(--text-muted)' : '';
+
+    return `<tr>
+      <td style="font-weight:600">${item.name}</td>
+      <td class="num">${bQtyCell}</td>
+      <td class="num">${bPriceCell}</td>
+      <td class="num cell-budget">${bAmtCell}</td>
+      <td class="num" style="${futureBg}">${aQtyCell}</td>
+      <td class="num" style="${futureBg}">${aPriceCell}</td>
+      <td class="num cell-actual" style="${futureBg}">${aAmtCell}</td>
+      <td class="num">${remCell}</td>
+      <td class="note-cell">${colorNote(note)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('drugTabContent').innerHTML = `
+    <div class="item-group">
+      <div class="item-group-title">약품 ${month} <span>수량·단가·금액 상세</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th style="text-align:left;min-width:150px">자재명</th>
+            <th colspan="3" style="background:color-mix(in srgb,var(--surface2) 80%,var(--navy) 20%)">예산</th>
+            <th colspan="3" style="background:color-mix(in srgb,var(--surface2) 80%,var(--teal) 20%)">실적</th>
+            <th>잔여/초과(천원)</th>
+            <th style="text-align:left">비고</th>
+          </tr>
+          <tr>
+            <th></th>
+            <th>수량(kg)</th><th>단가(원/kg)</th><th>금액(천원)</th>
+            <th>수량(kg)</th><th>단가(원/kg)</th><th>금액(천원)</th>
+            <th></th><th></th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ── 소모품·저장품 통합 탭 ── */
+function renderSupplies() {
+  const el = document.getElementById('suppliesContent');
+  el.innerHTML = `
+    <div class="sub-tab-bar">
+      <button class="sub-tab-btn active" onclick="switchSupplyTab('all',this)">전체 요약</button>
+      ${DRUG_MONTHS.map(m=>`<button class="sub-tab-btn${DRUG_ACTUAL_SET.has(m)?'':' future-tab'}" onclick="switchSupplyTab('${m}',this)">${m}</button>`).join('')}
+    </div>
+    <div id="supplyTabContent"></div>`;
+  renderSuppliesAll();
+}
+
+function switchSupplyTab(key, btn) {
+  document.querySelectorAll('#suppliesContent .sub-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (key === 'all') renderSuppliesAll();
+  else renderSuppliesMonth(key);
+}
+
+/* ── 전체 요약 ── */
+function renderSuppliesAll() {
+  const sup = DATA.other_detail['소모품'] || [];
+  const sto = DATA.other_detail['저장품'] || [];
+  const all = [
+    ...sup.map(i => ({...i, cat: '소모품'})),
+    ...sto.map(i => ({...i, cat: '저장품'})),
+  ].sort((a, b) => b.annual_budget - a.annual_budget);
+
+  // 상단 요약 수치는 summary 전체 기준 (other_detail 누락분 포함)
+  const ds = DATA.summary['소모품'];
+  const dz = DATA.summary['저장품'];
+  const totalBudget = ds.annual_budget + dz.annual_budget;
+  const totalActual = Object.values(ds.monthly_actual || {}).reduce((s,v)=>s+v,0)
+                    + Object.values(dz.monthly_actual || {}).reduce((s,v)=>s+v,0);
+  const totalRem    = totalBudget - totalActual;
+  const remCol      = totalRem >= 0 ? 'var(--teal)' : 'var(--red)';
+
+  // 가성소다·소석회 제외 예산
+  const DRUG_KEYWORDS = ['가성소다', '소석회'];
+  const drugItems = all.filter(i => DRUG_KEYWORDS.some(kw => i.name.includes(kw)));
+  const drugBudget = drugItems.reduce((s, i) => s + i.annual_budget, 0);
+  const exclBudget = totalBudget - drugBudget;
+  const exclActual = totalActual - drugItems.reduce((s, i) => s + i.actual_total, 0);
+  const exclRem    = exclBudget - exclActual;
+  const showExcl   = drugBudget > 0;
+
+  // 재배분 조정: fromItem 잔여금에서 재배분 금액 차감
+  const reallocAdj = {};  // itemName → 추가 실적
+  let totalReallocAdj = 0;
+  for (const r of SUPPLY_REALLOCATIONS) {
+    for (const item of all) {
+      if (item.name.includes(r.fromItem) || r.fromItem.includes(item.name.split('(')[0].trim())) {
+        reallocAdj[item.name] = (reallocAdj[item.name] || 0) + r.amount;
+        totalReallocAdj += r.amount;
+      }
     }
+  }
+  const adjTotalActual = totalActual + totalReallocAdj;
+  const adjTotalRem    = totalBudget - adjTotalActual;
 
-    const reader = resp.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
+  const rows = all.map(item => {
+    const adjAmt = reallocAdj[item.name] || 0;
+    const adjActual = item.actual_total + adjAmt;
+    const rem = item.annual_budget - adjActual;
+    const catColor = item.cat === '소모품' ? 'var(--amber)' : 'var(--navy-mid)';
+    return `<tr>
+      <td>
+        <span style="display:inline-block;font-size:.68rem;font-weight:700;color:${catColor};
+          border:1px solid ${catColor};border-radius:3px;padding:0 4px;margin-right:5px;opacity:.85">${item.cat}</span>${item.name}
+      </td>
+      <td class="num">${fmt(item.annual_budget)}</td>
+      <td class="num">${adjActual > 0 ? fmt(adjActual) : '-'}${adjAmt > 0 ? `<span title="재배분 포함" style="font-size:.7rem;color:var(--amber);margin-left:3px">*</span>` : ''}</td>
+      <td class="num" style="color:${rem>=0?'var(--teal)':'var(--red)'}">${rem<0?'▼':''}${fmt(Math.abs(rem))}</td>
+      <td><span class="badge badge-${rem>=0?'ok':'over'}">${rem>=0?'잔여':'초과'}</span></td>
+    </tr>`;
+  }).join('');
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop();
+  document.getElementById('supplyTabContent').innerHTML = `
+    <div class="item-group">
+      <div style="display:flex;gap:24px;align-items:center;padding:14px 4px 18px;flex-wrap:wrap">
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">통합 연간예산</div>
+          <div style="font-size:1.1rem;font-weight:700">${fmt(totalBudget)} 천원</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">1~6월 실적</div>
+          <div style="font-size:1.1rem;font-weight:700">${fmt(totalActual)} 천원</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">통합 잔여/초과</div>
+          <div style="font-size:1.1rem;font-weight:700;color:${remCol}">${totalRem>=0?'+':'-'}${fmt(Math.abs(totalRem))} 천원</div></div>
+        <div style="margin-left:auto;font-size:.72rem;color:var(--text-muted)">
+          연간 1천천원↑ 항목 &nbsp;·&nbsp;
+          <span style="color:var(--amber);font-weight:700">[소모품]</span> ${sup.length}건 &nbsp;
+          <span style="color:var(--navy-mid);font-weight:700">[저장품]</span> ${sto.length}건
+        </div>
+      </div>
+      ${showExcl ? `
+      <div style="display:flex;gap:24px;align-items:center;padding:8px 4px 14px;flex-wrap:wrap;border-top:1px dashed var(--border)">
+        <div style="font-size:.72rem;color:var(--text-muted);white-space:nowrap">가성소다·소석회 제외</div>
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">제외 후 연간예산</div>
+          <div style="font-size:1rem;font-weight:700">${fmt(exclBudget)} 천원</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">제외 후 1~6월 실적</div>
+          <div style="font-size:1rem;font-weight:700">${fmt(exclActual)} 천원</div></div>
+        <div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:2px">제외 후 잔여/초과</div>
+          <div style="font-size:1rem;font-weight:700;color:${exclRem>=0?'var(--teal)':'var(--red)'}">${exclRem>=0?'+':'-'}${fmt(Math.abs(exclRem))} 천원</div></div>
+        <div style="font-size:.72rem;color:var(--text-muted)">제외 항목: ${drugItems.map(i=>i.name).join(', ')} (${fmt(drugBudget)} 천원)</div>
+      </div>` : ''}
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th style="text-align:left">주요자재명</th>
+          <th>연간예산 (천원)</th><th>1~6월 실적 (천원)</th>
+          <th>잔여/초과 (천원)</th><th>상태</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr style="font-weight:700;border-top:2px solid var(--border)">
+          <td>합계</td>
+          <td class="num">${fmt(totalBudget)}</td>
+          <td class="num">${fmt(adjTotalActual)}${totalReallocAdj>0?`<span title="재배분 포함" style="font-size:.7rem;color:var(--amber);margin-left:3px">*</span>`:''}</td>
+          <td class="num" style="color:${adjTotalRem>=0?'var(--teal)':'var(--red)'}">${adjTotalRem<0?'▼':''}${fmt(Math.abs(adjTotalRem))}</td>
+          <td></td>
+        </tr></tfoot>
+      </table></div>
+    </div>`;
+}
 
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const data = line.slice(6).trim();
-        if (!data || data === '[DONE]') continue;
-        try {
-          const json = JSON.parse(data);
-          const chunk = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          if (chunk) {
-            fullText += chunk;
-            cursorEl.remove();
-            renderMarkdown(assistantBubble, fullText);
-            assistantBubble.appendChild(cursorEl);
-            scrollBottom();
-          }
-        } catch {}
+/* ── 월별 탭: 행=항목(예산/실적/잔여), 열=구분(소모품/저장품/합계) ── */
+function renderSuppliesMonth(month) {
+  const monthIdx = DRUG_MONTHS.indexOf(month);
+  const ds = DATA.summary['소모품'];
+  const dz = DATA.summary['저장품'];
+  const isActual = DRUG_ACTUAL_SET.has(month);
+
+  // 이번 달 값
+  const supBudgetM  = ds.monthly_budget[month] || 0;
+  const stoBudgetM  = dz.monthly_budget[month] || 0;
+  const totBudgetM  = supBudgetM + stoBudgetM;
+
+  const supActualM  = ds.monthly_actual[month] || 0;
+  const stoActualM  = dz.monthly_actual[month] || 0;
+  const totActualM  = supActualM + stoActualM;
+
+  const prevMonths  = DRUG_MONTHS.slice(0, monthIdx);
+
+  // 전월 가용예산 = Σ(전월 예산 - 전월 실적), 0 이하는 0
+  const supPrevAvail = Math.max(0, prevMonths.reduce((s, m) => s + ((ds.monthly_budget[m] || 0) - (ds.monthly_actual[m] || 0)), 0));
+  const stoPrevAvail = Math.max(0, prevMonths.reduce((s, m) => s + ((dz.monthly_budget[m] || 0) - (dz.monthly_actual[m] || 0)), 0));
+  const totPrevAvail = supPrevAvail + stoPrevAvail;
+
+  // 잔여예산 = 이번달 예산 - 이번달 실적
+  const supRem = supBudgetM - supActualM;
+  const stoRem = stoBudgetM - stoActualM;
+  const totRem = totBudgetM - totActualM;
+
+  // 총 잔여예산 = 연간예산 - 1월~이번달 누계실적
+  const allMonths = DRUG_MONTHS.slice(0, monthIdx + 1);
+  const supTotalActual = allMonths.reduce((s, m) => s + (ds.monthly_actual[m] || 0), 0);
+  const stoTotalActual = allMonths.reduce((s, m) => s + (dz.monthly_actual[m] || 0), 0);
+  const supTotalRem = ds.annual_budget - supTotalActual;
+  const stoTotalRem = dz.annual_budget - stoTotalActual;
+  const totTotalRem = supTotalRem + stoTotalRem;
+
+  // 이후 남은 월 수
+  const remainMonths = 12 - (monthIdx + 1);
+
+  // 셀 색상
+  function remColor(v) { return v >= 0 ? 'var(--teal)' : 'var(--red)'; }
+  function remSign(v)  { return v >= 0 ? '+' : '-'; }
+  function fmtRem(v)   { return `<span style="color:${remColor(v)};font-weight:700">${remSign(v)}${fmt(Math.abs(v))}</span>`; }
+  function fmtAct(v)   { return isActual ? (v !== 0 ? fmt(v) : '-') : '<span style="color:var(--text-muted)">미집계</span>'; }
+
+  // 행 템플릿
+  function row(label, supV, stoV, totV, renderFn, labelStyle) {
+    return `<tr>
+      <td style="font-weight:600;text-align:center;${labelStyle||''}">${label}</td>
+      <td class="num">${renderFn(supV)}</td>
+      <td class="num">${renderFn(stoV)}</td>
+      <td class="num" style="border-left:1px solid var(--border)">${renderFn(totV)}</td>
+    </tr>`;
+  }
+
+  // 전월 가용예산 행 (2월~)
+  const prevAvailRow = monthIdx > 0
+    ? row('전월 가용예산', supPrevAvail, stoPrevAvail, totPrevAvail, fmtRem,
+        'color:var(--text-muted);font-size:.82rem')
+    : '';
+
+  const bodyRows = [
+    row(`${month} 예산`, supBudgetM, stoBudgetM, totBudgetM, v => fmt(v)),
+    row(`${month} 실적`, supActualM, stoActualM, totActualM, fmtAct),
+    row(`${month} 잔여예산`, supRem, stoRem, totRem, fmtRem),
+    row('총 잔여예산', supTotalRem, stoTotalRem, totTotalRem, fmtRem,
+      'font-weight:700'),
+  ].join('');
+
+
+  // ── 구역1: 실적 TOP 10 ──
+  let actualTop10Rows = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:12px">실적 데이터 없음</td></tr>';
+  if (isActual) {
+    const smItems = (DATA.supply_monthly && DATA.supply_monthly['소모품']) || [];
+    const stItems = (DATA.supply_monthly && DATA.supply_monthly['저장품']) || [];
+    const top10 = [
+      ...smItems.map(i => ({...i, cat:'소모품'})),
+      ...stItems.map(i => ({...i, cat:'저장품'})),
+    ]
+      .map(i => ({...i, monthAmt: (i.monthly && i.monthly[month]) || 0}))
+      .filter(i => i.monthAmt > 0)
+      .sort((a, b) => b.monthAmt - a.monthAmt)
+      .slice(0, 10);
+    if (top10.length > 0) {
+      actualTop10Rows = top10.map((item, idx) => {
+        const catColor = item.cat === '소모품' ? 'var(--amber)' : 'var(--navy-mid)';
+        return `<tr>
+          <td style="text-align:center;color:var(--text-muted)">${idx + 1}</td>
+          <td style="text-align:center"><span style="display:inline-block;font-size:.68rem;font-weight:700;color:${catColor};border:1px solid ${catColor};border-radius:3px;padding:0 4px;opacity:.85">${item.cat}</span></td>
+          <td style="text-align:center">${item.name}</td>
+          <td style="text-align:center;font-weight:600">${fmt(item.monthAmt)}</td>
+        </tr>`;
+      }).join('');
+    }
+  }
+
+  // ── 구역2: 예산 TOP 10 (경영계획 전체 기준) ──
+  const sbItems = [
+    ...((DATA.supply_budget && DATA.supply_budget['소모품']) || []).map(i => ({...i, cat:'소모품'})),
+    ...((DATA.supply_budget && DATA.supply_budget['저장품']) || []).map(i => ({...i, cat:'저장품'})),
+  ];
+  const budgetTop10 = sbItems
+    .map(i => ({...i, budgetAmt: (i.monthly_budget && i.monthly_budget[month]) || 0}))
+    .filter(i => i.budgetAmt > 0)
+    .sort((a, b) => b.budgetAmt - a.budgetAmt)
+    .slice(0, 10);
+  // 이월 분석용 (other_detail 유지)
+  const otherItems = [
+    ...(DATA.other_detail['소모품'] || []).map(i => ({...i, cat:'소모품'})),
+    ...(DATA.other_detail['저장품'] || []).map(i => ({...i, cat:'저장품'})),
+  ];
+  const budgetTop10Rows = budgetTop10.length > 0
+    ? budgetTop10.map((item, idx) => {
+        const catColor = item.cat === '소모품' ? 'var(--amber)' : 'var(--navy-mid)';
+        return `<tr>
+          <td style="text-align:center;color:var(--text-muted)">${idx + 1}</td>
+          <td style="text-align:center"><span style="display:inline-block;font-size:.68rem;font-weight:700;color:${catColor};border:1px solid ${catColor};border-radius:3px;padding:0 4px;opacity:.85">${item.cat}</span></td>
+          <td style="text-align:center">${item.name}</td>
+          <td style="text-align:center;font-weight:600">${fmt(item.budgetAmt)}</td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:12px">해당 월 예산 없음</td></tr>`;
+
+  // ── 구역3: 이월 분석 (실적월 기준 항목만) ──
+  let carryoverHtml = '';
+  if (isActual) {
+    const carryIn  = []; // 타월 예산 → 이번 달 실적
+    const carryOut = []; // 이번 달 예산 → 타월 실적
+
+    for (const item of otherItems) {
+      const mb = item.monthly_budget || {};
+      const ma = item.monthly_actual  || {};
+      const budgetM = mb[month] || 0;
+      const actualM = ma[month] || 0;
+
+      const firstBudgetMonth = DRUG_MONTHS.find(m => (mb[m] || 0) > 0);
+      const totalActual = Object.values(ma).reduce((s, v) => s + v, 0);
+      const annualBudget = item.annual_budget || 0;
+      const remaining = annualBudget - totalActual;
+
+      if (actualM > 0 && budgetM === 0 && firstBudgetMonth) {
+        carryIn.push({ name: item.name, cat: item.cat,
+          fromMonth: firstBudgetMonth, amount: actualM,
+          annualBudget, totalActual, remaining });
+      }
+
+      if (budgetM > 0 && actualM === 0) {
+        const actualElsewhere = [...DRUG_ACTUAL_SET]
+          .filter(m => m !== month && (ma[m] || 0) > 0);
+        if (actualElsewhere.length > 0) {
+          carryOut.push({ name: item.name, cat: item.cat,
+            toMonth: actualElsewhere[0], amount: ma[actualElsewhere[0]] || 0,
+            annualBudget, totalActual, remaining });
+        }
       }
     }
 
-  } catch (err) {
-    cursorEl.remove();
-    if (err.name === 'AbortError') {
-      if (!fullText) assistantBubble.textContent = '생성이 중단되었습니다.';
-    } else {
-      assistantBubble.className = 'bubble error';
-      assistantBubble.textContent = `오류: ${err.message}`;
-      history.pop();
-      fullText = '';
+    function makeCarryRow(c, type, idx) {
+      const key = `${month}__${type}__${idx}`;
+      const decision = CARRY_DECISIONS[key] || {};
+      const confirmed = decision.confirmed || false;
+      const autoMonth = type === 'in' ? c.fromMonth : c.toMonth;
+      const targetMonth = decision.targetMonth || autoMonth;
+      const cc = c.cat === '소모품' ? 'var(--amber)' : 'var(--navy-mid)';
+      const badge = `<span style="display:inline-block;font-size:.65rem;font-weight:700;color:${cc};border:1px solid ${cc};border-radius:3px;padding:0 4px;margin-right:4px;opacity:.85">${c.cat}</span>`;
+      const autoContent = type === 'in'
+        ? `${c.fromMonth} 예정 → ${month} 실적 반영`
+        : `${month} 예정 → ${c.toMonth} 실적 반영`;
+      const amtColor = type === 'in' ? 'var(--teal)' : 'var(--amber)';
+      const amtSign  = type === 'in' ? '+' : '-';
+      return `<tr id="carry-row-${key}">
+        <td style="text-align:center">${badge}${c.name}</td>
+        <td style="text-align:center;color:var(--text-muted)">${autoContent}</td>
+        <td style="text-align:center;color:${amtColor};font-weight:700">${amtSign}${fmt(c.amount)}</td>
+      </tr>`;
     }
-  } finally {
-    cursorEl.remove();
-    if (fullText) history.push({ role: 'model', parts: [{ text: fullText }] });
-    isStreaming = false;
-    controller = null;
-    updateSendBtn(false);
-    input.focus();
-    scrollBottom();
-  }
-}
 
-// ── DOM Helpers ────────────────────────────────────────────────────────
-function appendMessage(role, text) {
-  const msg = document.createElement('div');
-  msg.className = `message ${role}`;
+    const carryRows = [
+      ...carryIn.map((c, i) => makeCarryRow(c, 'in', i)),
+      ...carryOut.map((c, i) => makeCarryRow(c, 'out', i)),
+    ].join('');
 
-  const avatar = document.createElement('div');
-  avatar.className = 'avatar';
-
-  if (role === 'user') {
-    avatar.textContent = 'YOU';
-  } else {
-    avatar.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-      <path d="M12 2L2 7l10 5 10-5-10-5z" fill="var(--accent)" opacity="0.9"/>
-      <path d="M2 12l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
-    </svg>`;
+    carryoverHtml = `
+      <div class="item-group" style="margin-top:16px">
+        <div class="item-group-title">이월 분석 <span>예산 계획월 vs 실적월 불일치 항목 (1천만원↑ 기준)</span></div>
+        ${carryRows ? `<div class="table-wrap"><table>
+          <thead><tr>
+            <th style="text-align:center">자재명</th>
+            <th style="text-align:center">이월 내용 (자동감지)</th>
+            <th style="text-align:center">실적 금액 (천원)</th>
+          </tr></thead>
+          <tbody>${carryRows}</tbody>
+        </table></div>`
+        : `<div style="padding:14px;color:var(--text-muted);font-size:.82rem;text-align:center">이번 달 이월 의심 항목이 없습니다.</div>`}
+      </div>`;
   }
 
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
-  if (text) renderMarkdown(bubble, text);
+  // 이달 재배분 비고
+  const monthReallocations = SUPPLY_REALLOCATIONS.filter(r => r.month === month);
+  const noteRows = monthReallocations.map(r =>
+    `<tr style="background:color-mix(in srgb,var(--amber) 6%,transparent)">
+      <td style="text-align:center;font-size:.78rem;color:var(--text-muted)">비고</td>
+      <td colspan="3" style="font-size:.78rem;color:var(--text-muted);padding:6px 12px">
+        ${r.note}
+        <span style="margin-left:8px;color:var(--amber);font-weight:600">(${fmt(r.amount)}천원)</span>
+      </td>
+    </tr>`
+  ).join('');
 
-  msg.appendChild(avatar);
-  msg.appendChild(bubble);
-  messages.appendChild(msg);
-  scrollBottom();
-  return bubble;
+  document.getElementById('supplyTabContent').innerHTML = `
+    <div class="item-group">
+      <div class="item-group-title">${month} 소모품·저장품 예산 현황 <span>천원 단위</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th style="text-align:center">구분</th>
+          <th style="color:var(--amber)">소모품 (천원)</th>
+          <th style="color:var(--navy-mid)">저장품 (천원)</th>
+          <th style="border-left:1px solid var(--border)">합계 (천원)</th>
+        </tr></thead>
+        <tbody>${bodyRows}${noteRows}</tbody>
+      </table></div>
+    </div>
+    <div class="item-group" style="margin-top:16px;padding:0">
+      <div style="display:grid;grid-template-columns:1fr 1px 1fr">
+        <div style="padding:0 0 0 0">
+          <div class="item-group-title" style="padding:12px 16px 8px">${month} 경영계획 예산 TOP 10 <span>금액 기준</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr>
+              <th style="text-align:center;width:32px">#</th>
+              <th style="text-align:center">구분</th>
+              <th style="text-align:center">내역</th>
+              <th style="text-align:center">${month} 예산 (천원)</th>
+            </tr></thead>
+            <tbody>${budgetTop10Rows}</tbody>
+          </table></div>
+        </div>
+        <div style="background:var(--border)"></div>
+        <div>
+          <div class="item-group-title" style="padding:12px 16px 8px">${month} 주요 실적 TOP 10 <span>금액 기준</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr>
+              <th style="text-align:center;width:32px">#</th>
+              <th style="text-align:center">구분</th>
+              <th style="text-align:center">내역</th>
+              <th style="text-align:center">${month} 실적 (천원)</th>
+            </tr></thead>
+            <tbody>${actualTop10Rows}</tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+    ${carryoverHtml}`;
 }
 
-function scrollBottom() {
-  messages.scrollTop = messages.scrollHeight;
+/* ── 예시 질문 ── */
+const EXAMPLES = [
+  '소석회 잔여 예산은?',
+  '약품 전체 예산 현황 알려줘',
+  '소모품 예산 초과 됐어?',
+  '청관제 500천원 추가 사용 가능해?',
+  '저장품 잔액이 가장 큰 항목은?',
+];
+function renderExamples() {
+  document.getElementById('examplePills').innerHTML =
+    EXAMPLES.map(e => `<button class="pill" onclick="fillExample('${e}')">${e}</button>`).join('');
+}
+function fillExample(t) {
+  document.getElementById('chatInput').value = t;
+  autoResize(document.getElementById('chatInput'));
+  document.getElementById('chatInput').focus();
 }
 
-function updateSendBtn(streaming) {
-  if (streaming) {
-    sendBtn.classList.add('stop');
-    sendBtn.disabled = false;
-    sendBtn.setAttribute('aria-label', '생성 중단');
-    sendBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>`;
-  } else {
-    sendBtn.classList.remove('stop');
-    sendBtn.disabled = !input.value.trim();
-    sendBtn.setAttribute('aria-label', '전송');
-    sendBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-    </svg>`;
+/* ── API Key ── */
+let apiKey = localStorage.getItem('oai_key') || '';
+function saveKey() {
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  if (apiKey) localStorage.setItem('oai_key', apiKey);
+  document.getElementById('apiNotice').style.display = 'none';
+  alert('저장되었습니다.');
+}
+window.addEventListener('DOMContentLoaded', () => {
+  if (apiKey) document.getElementById('apiKeyInput').value = apiKey;
+
+  // 업로드 후 새로고침 시 URL 파라미터로 전달된 파트로 자동 이동
+  const params = new URLSearchParams(window.location.search);
+  const targetDept = params.get('dept');
+  if (targetDept) {
+    switchDeptByName(targetDept);
+    // URL에서 파라미터 제거 (히스토리 오염 방지)
+    const clean = new URL(window.location.href);
+    clean.searchParams.delete('dept');
+    history.replaceState(null, '', clean.toString());
   }
-}
-
-// ── Markdown renderer ──────────────────────────────────────────────────
-function renderMarkdown(el, text) {
-  function esc(s) {
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  }
-
-  const codeBlocks = [];
-  let p = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
-    const idx = codeBlocks.length;
-    codeBlocks.push(`<pre><code class="language-${esc(lang)}">${esc(code.trim())}</code></pre>`);
-    return `\x00CODE${idx}\x00`;
-  });
-
-  p = p.replace(/`([^`]+)`/g, (_, c) => `<code>${esc(c)}</code>`);
-  p = p.replace(/^### (.+)$/gm, '<h3>$1</h3>');
-  p = p.replace(/^## (.+)$/gm,  '<h2>$1</h2>');
-  p = p.replace(/^# (.+)$/gm,   '<h1>$1</h1>');
-  p = p.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
-  p = p.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  p = p.replace(/\*(.+?)\*/g,    '<em>$1</em>');
-  p = p.replace(/^> (.+)$/gm,   '<blockquote>$1</blockquote>');
-  p = p.replace(/^(\s*[-*+] .+(\n\s*[-*+] .+)*)/gm, m => {
-    const items = m.split('\n').filter(l => l.trim()).map(l => `<li>${l.replace(/^\s*[-*+] /, '')}</li>`).join('');
-    return `<ul>${items}</ul>`;
-  });
-  p = p.replace(/^(\s*\d+\. .+(\n\s*\d+\. .+)*)/gm, m => {
-    const items = m.split('\n').filter(l => l.trim()).map(l => `<li>${l.replace(/^\s*\d+\. /, '')}</li>`).join('');
-    return `<ol>${items}</ol>`;
-  });
-
-  p = p.split(/\n\n+/).map(block => {
-    block = block.trim();
-    if (!block) return '';
-    if (/^<(h[1-6]|ul|ol|pre|blockquote)/.test(block)) return block;
-    if (block.includes('\x00CODE')) return block;
-    return `<p>${block.replace(/\n/g, '<br>')}</p>`;
-  }).join('\n');
-
-  p = p.replace(/\x00CODE(\d+)\x00/g, (_, i) => codeBlocks[+i]);
-  el.innerHTML = p;
-}
-
-// ── Clear ──────────────────────────────────────────────────────────────
-clearBtn.addEventListener('click', () => {
-  if (!history.length) return;
-  if (!confirm('대화 기록을 모두 지우시겠습니까?')) return;
-  history = [];
-  Array.from(messages.children).forEach(c => { if (c !== welcome) c.remove(); });
-  welcome.classList.remove('hidden');
 });
+
+/* ── 챗봇 ── */
+let messages = [];
+
+function clearChat() {
+  messages = [];
+  const box = document.getElementById('chatMessages');
+  box.innerHTML = `
+    <div class="chat-empty" id="chatEmpty">
+      <div class="chat-empty-icon">💬</div>
+      <div class="chat-empty-text">예산 관련 질문을 입력하세요</div>
+      <div class="example-pills" id="examplePills"></div>
+    </div>`;
+  renderExamples();
+}
+
+function appendMsg(role, content) {
+  const empty = document.getElementById('chatEmpty');
+  if (empty) empty.remove();
+  const box = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const avatar = role === 'user' ? '👤' : '🤖';
+  div.innerHTML = `
+    <div class="msg-avatar">${avatar}</div>
+    <div class="msg-bubble">${escHtml(content)}</div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function appendTyping() {
+  const empty = document.getElementById('chatEmpty');
+  if (empty) empty.remove();
+  const box = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  div.id = 'typingDiv';
+  div.innerHTML = `
+    <div class="msg-avatar">🤖</div>
+    <div class="msg-bubble"><div class="typing-dots">
+      <span></span><span></span><span></span>
+    </div></div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text  = input.value.trim();
+  if (!text) return;
+
+  if (!apiKey) {
+    document.getElementById('apiNotice').style.display = 'block';
+    document.getElementById('apiKeyInput').focus();
+    return;
+  }
+
+  input.value = '';
+  autoResize(input);
+  appendMsg('user', text);
+  messages.push({ role: 'user', content: text });
+
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  const typing = appendTyping();
+
+  // 잔여 예산 + 계획 현황 동적 생성
+  const avail = getAvailableRem();
+  const activePlans = loadPlans().filter(p => p.status === 'planned');
+  const planSummary = activePlans.length > 0
+    ? '\n\n[지출 계획 기록 (진행중)]\n' + activePlans.map(p =>
+        `  - ${p.date||'미정'} / ${p.cat} / ${p.item} / ${Math.round(p.amount/1000).toLocaleString('ko-KR')}천원${p.note?' ('+p.note+')':''}`
+      ).join('\n')
+    : '\n\n[지출 계획 기록]\n  등록된 계획 없음';
+
+  const availSummary = `\n\n[비목별 가용 잔여예산 (실적+계획 차감 후)]\n` +
+    ['약품','소모품','저장품'].map(cat => {
+      const a = avail[cat];
+      return `  - ${cat}: 연간예산 ${fmt(a.budget)}천원 / 실적 ${fmt(a.actual)}천원 / 계획예정 ${fmt(a.planned)}천원 / 가용잔여 ${fmt(a.avail)}천원`;
+    }).join('\n');
+
+  // 주요 소모품·저장품 항목별 잔여금 (재배분 조정 포함)
+  const itemRemSummary = (() => {
+    const lines = [];
+    for (const cat of ['소모품', '저장품']) {
+      const items = (DATA.other_detail[cat] || []);
+      if (!items.length) continue;
+      lines.push(`\n  [${cat}]`);
+      for (const item of items) {
+        // 재배분 조정 반영
+        const adjAmt = SUPPLY_REALLOCATIONS
+          .filter(r => item.name.includes(r.fromItem) || r.fromItem.includes(item.name.split('(')[0].trim()))
+          .reduce((s, r) => s + r.amount, 0);
+        const adjActual = item.actual_total + adjAmt;
+        const adjRem = item.annual_budget - adjActual;
+        const remStr = adjRem >= 0 ? `잔여 ${fmt(adjRem)}천원` : `초과 ${fmt(Math.abs(adjRem))}천원`;
+        lines.push(`    · ${item.name}: 예산 ${fmt(item.annual_budget)}천원 / 실적 ${fmt(adjActual)}천원 / ${remStr}`);
+      }
+    }
+    return lines.join('\n');
+  })();
+
+  // 전체 소모품+저장품 풀 잔액 (경영계획 외 비용 검토용)
+  // ※ 재배분(누액감지기→수관 잔여금 활용)은 이미 cumulative_actual에 포함되어 있으므로 추가 차감 없음
+  const supTotalBudget = DATA.summary['소모품'].annual_budget + DATA.summary['저장품'].annual_budget;
+  const supTotalActual = DATA.summary['소모품'].cumulative_actual + DATA.summary['저장품'].cumulative_actual;
+  const supTotalRem    = supTotalBudget - supTotalActual;
+  const planTotalSup   = activePlans.filter(p=>p.cat==='소모품'||p.cat==='저장품').reduce((s,p)=>s+p.amount,0);
+  const supAvailTotal  = supTotalRem - planTotalSup;
+
+  const systemPrompt = `당신은 소각로 환경 간접비 예산 관리 전문 챗봇입니다.
+아래 예산 현황 데이터를 기반으로 질문에 답변하세요.
+
+${DATA.context_text}
+${availSummary}
+${planSummary}
+
+[주요 소모품·저장품 항목별 잔여금 (경영계획 편성 항목)]
+※ 이 목록은 연간 300만원 이상 편성된 경영계획 항목별 현황입니다.
+${itemRemSummary}
+
+[전체 소모품·저장품 풀 잔액 (경영계획 외 비용 검토용)]
+  - 소모품+저장품 연간 총예산: ${fmt(supTotalBudget)}천원
+  - 1~6월 실적 합계: ${fmt(supTotalActual)}천원
+  - 현재 총 잔여금: ${fmt(supTotalRem)}천원
+  - 계획 예정 차감 후 가용잔여: ${fmt(supAvailTotal)}천원
+  ※ 경영계획에 없는 비용이 발생할 경우 위 가용잔여금 범위 내에서 집행 가능합니다.
+
+답변 규칙:
+1. 숫자는 항상 천원 단위로 명확하게 표시하세요 (예: 1,500천원, 5,000천원).
+2. 사용자가 금액을 언급하며 지출 가능 여부를 물으면:
+   a) 비목별 가용잔여예산과 비교하여 ✅/❌ 형식으로 먼저 제시하세요.
+   b) 경영계획에 없는 비용이라면, 전체 소모품·저장품 풀 잔액(${fmt(supAvailTotal)}천원)을 기준으로 집행 가능 여부를 안내하세요.
+   c) 잔여금이 큰 주요 항목(예: 혼소보일러 ECO 교체, 수관 등)을 구체적으로 언급하며 "해당 항목 잔여금을 활용 가능"임을 안내하세요.
+   d) 지출 계획 기록에 이미 등록된 항목이 있으면 함께 안내하세요.
+3. 경영계획 외 비용 지출 시 답변 형식:
+   "경영계획에 없는 항목이나, 소모품·저장품 전체 잔여금(${fmt(supAvailTotal)}천원) 내에서 집행 가능합니다.
+    잔여금이 충분한 항목: [항목명 OO천원], [항목명 OO천원] 등의 잔여금을 활용할 수 있습니다."
+4. 예산이 부족하면 "예산이 OO천원 부족합니다"라고 명확히 알리세요.
+5. 항목명은 사용자가 말한 대로 인식하고, 가장 가까운 항목을 찾아 답변하세요.
+6. 모르는 항목은 "데이터에 없는 항목입니다"라고 솔직하게 답하세요.
+7. 필요시 "📋 지출 계획 탭에서 계획을 등록하면 잔여예산이 자동으로 업데이트됩니다."를 안내하세요.`;
+
+  try {
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        max_tokens: 1024,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...messages,
+        ],
+      }),
+    });
+
+    const data = await res.json();
+    typing.remove();
+
+    if (!res.ok) {
+      const err = data.error?.message || res.statusText;
+      appendMsg('assistant', `오류: ${err}`);
+    } else {
+      const answer = data.choices[0].message.content;
+      appendMsg('assistant', answer);
+      messages.push({ role: 'assistant', content: answer });
+      // 예산 가용 여부 관련 답변이면 등록 제안 카드 표시
+      offerPlanRegistration(answer);
+    }
+  } catch (e) {
+    typing.remove();
+    appendMsg('assistant', `네트워크 오류: ${e.message}`);
+  }
+  btn.disabled = false;
+}
+
+/* ── 지출 계획 등록 제안 ── */
+function offerPlanRegistration(answer) {
+  // 잔여·가용·사용가능·집행 관련 키워드가 있을 때만 제안
+  if (!answer.match(/잔여|가용|사용\s*가능|집행\s*가능|활용\s*가능|충분/)) return;
+  const box = document.getElementById('chatMessages');
+  const offerId = 'offer-' + Date.now();
+  const el = document.createElement('div');
+  el.id = offerId;
+  el.style.cssText = 'margin:6px 8px 12px 48px;padding:12px 16px;background:color-mix(in srgb,var(--navy) 7%,transparent);border:1px solid var(--border);border-radius:8px;font-size:.82rem';
+  el.innerHTML = `
+    <div style="font-weight:600;margin-bottom:10px;color:var(--navy)">📋 이 내용을 지출 계획에 등록하시겠습니까?</div>
+    <div id="${offerId}-btns" style="display:flex;gap:8px">
+      <button onclick="expandPlanOfferForm('${offerId}')"
+        style="padding:5px 16px;background:var(--navy);color:#fff;border:none;border-radius:5px;font-size:.8rem;font-weight:700">✅ 등록하기</button>
+      <button onclick="document.getElementById('${offerId}').remove()"
+        style="padding:5px 14px;background:transparent;color:var(--text-muted);border:1px solid var(--border);border-radius:5px;font-size:.8rem">아니오</button>
+    </div>
+    <div id="${offerId}-form" style="display:none;margin-top:12px">
+      <div id="${offerId}-loading" style="color:var(--text-muted);font-size:.78rem;margin-bottom:8px">⏳ 대화 내용에서 정보를 추출하는 중...</div>
+      <div id="${offerId}-fields" style="display:none;display:grid;grid-template-columns:100px 1fr 120px 110px auto;gap:8px;align-items:end;flex-wrap:wrap">
+        <div>
+          <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:3px">비목</div>
+          <select id="${offerId}-cat" style="width:100%;padding:5px 6px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);font-size:.8rem">
+            <option value="소모품">소모품</option>
+            <option value="저장품">저장품</option>
+            <option value="약품">약품</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:3px">항목명</div>
+          <input id="${offerId}-item" type="text" style="width:100%;padding:5px 6px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);font-size:.8rem">
+        </div>
+        <div>
+          <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:3px">금액 (원)</div>
+          <input id="${offerId}-amt" type="number" style="width:100%;padding:5px 6px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);font-size:.8rem">
+        </div>
+        <div>
+          <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:3px">사용예정일</div>
+          <input id="${offerId}-date" type="date" style="width:100%;padding:5px 6px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);font-size:.8rem">
+        </div>
+        <div style="padding-top:16px">
+          <button onclick="submitPlanOffer('${offerId}')"
+            style="padding:5px 14px;background:var(--teal);color:#fff;border:none;border-radius:5px;font-size:.8rem;font-weight:700;white-space:nowrap">저장</button>
+        </div>
+      </div>
+      <div id="${offerId}-note" style="margin-top:6px;display:none">
+        <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:3px">비고</div>
+        <input id="${offerId}-note-input" type="text" placeholder="사유 또는 참고사항" style="width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);font-size:.8rem">
+      </div>
+    </div>`;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function expandPlanOfferForm(offerId) {
+  document.getElementById(offerId + '-btns').style.display = 'none';
+  document.getElementById(offerId + '-form').style.display = 'block';
+
+  // GPT로 대화에서 비목·항목명·금액 추출
+  const recentConv = messages.slice(-4).map(m => `${m.role==='user'?'사용자':'챗봇'}: ${m.content}`).join('\n');
+  try {
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        max_tokens: 256,
+        response_format: { type: 'json_object' },
+        messages: [{
+          role: 'system',
+          content: `아래 대화에서 지출 계획 정보를 추출해 JSON으로 반환하세요.
+형식: {"cat":"소모품|저장품|약품", "item":"항목명(간결하게)", "amount":금액(원,숫자만), "note":"비고(없으면 빈 문자열)"}
+- cat은 소모품/저장품/약품 중 하나만. 경영계획 외 비용이면 소모품으로 기본 설정.
+- amount는 반드시 원 단위 정수. (예: 500만원 → 5000000)
+- 금액을 특정할 수 없으면 amount를 0으로.
+대화:\n${recentConv}`
+        }],
+      }),
+    });
+    const json = await res.json();
+    const extracted = JSON.parse(json.choices[0].message.content);
+
+    document.getElementById(offerId + '-loading').style.display = 'none';
+    const fields = document.getElementById(offerId + '-fields');
+    fields.style.display = 'grid';
+    document.getElementById(offerId + '-note').style.display = 'block';
+
+    // 추출 값 자동 입력
+    const catSel = document.getElementById(offerId + '-cat');
+    if (['소모품','저장품','약품'].includes(extracted.cat)) catSel.value = extracted.cat;
+    if (extracted.item) document.getElementById(offerId + '-item').value = extracted.item;
+    if (extracted.amount > 0) document.getElementById(offerId + '-amt').value = extracted.amount;
+    if (extracted.note) document.getElementById(offerId + '-note-input').value = extracted.note;
+  } catch(e) {
+    document.getElementById(offerId + '-loading').textContent = '정보 추출 실패. 직접 입력해주세요.';
+    document.getElementById(offerId + '-fields').style.display = 'grid';
+    document.getElementById(offerId + '-note').style.display = 'block';
+  }
+}
+
+function submitPlanOffer(offerId) {
+  const cat  = document.getElementById(offerId + '-cat').value;
+  const item = document.getElementById(offerId + '-item').value.trim();
+  const amt  = parseInt(document.getElementById(offerId + '-amt').value) || 0;
+  const date = document.getElementById(offerId + '-date').value;
+  const note = document.getElementById(offerId + '-note-input')?.value.trim() || '';
+
+  if (!item) { alert('항목명을 입력하세요.'); return; }
+  if (amt <= 0) { alert('금액을 입력하세요.'); return; }
+
+  const plans = loadPlans();
+  plans.push({ id: Date.now().toString(), createdAt: new Date().toISOString().slice(0,10),
+    date: date || '-', cat, item, amount: amt, note, status: 'planned' });
+  savePlans(plans);
+
+  // 카드 → 완료 메시지로 교체
+  const el = document.getElementById(offerId);
+  el.style.background = 'color-mix(in srgb,var(--teal) 8%,transparent)';
+  el.innerHTML = `<div style="color:var(--teal);font-weight:600">✅ 지출 계획에 등록되었습니다 — ${cat} / ${item} / ${Math.round(amt/1000).toLocaleString('ko-KR')}천원</div>`;
+
+  // 지출 계획 탭이 이미 렌더된 경우 새로고침
+  if (_rendered['plan']) renderPlan();
+}
+
+/* ── 실적 파일 업로드 ── */
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadArea').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) uploadActual(file);
+}
+
+async function uploadActual(file) {
+  if (!file || !file.name.toLowerCase().endsWith('.xlsx')) {
+    setUploadStatus('❌ .xlsx 파일만 업로드 가능합니다.', 'var(--red)');
+    return;
+  }
+
+  const area    = document.getElementById('uploadArea');
+  const spinner = document.getElementById('uploadSpinner');
+  spinner.style.display = 'block';
+  area.style.pointerEvents = 'none';
+  setUploadStatus(`⏳ ${file.name} 처리 중... (데이터 재생성 중)`, 'var(--text-muted)');
+
+  try {
+    const form = new FormData();
+    form.append('file', file);
+
+    const res  = await fetch('/upload-actual', { method: 'POST', body: form });
+    const json = await res.json();
+
+    if (!json.ok) {
+      setUploadStatus(`❌ 오류: ${json.error}`, 'var(--red)');
+      spinner.style.display = 'none';
+      area.style.pointerEvents = '';
+      return;
+    }
+
+    const dept = json.dept || '환경파트';
+    setUploadStatus(`✅ ${json.message} | 감지된 파트: ${dept}`, 'var(--teal)');
+
+    // 챗봇에 업로드 결과 알림 메시지
+    appendMsg('assistant',
+      `📂 **실적 파일 업로드 완료**\n\n` +
+      `- 파일명: ${json.filename}\n` +
+      `- 반영 월: ${(json.actual_months || []).join(', ')}\n` +
+      `- 감지된 파트: **${dept}**\n\n` +
+      `데이터를 재생성하고 해당 파트 탭으로 이동합니다.`
+    );
+
+    // 2초 후 페이지 새로고침 (budget_data.js 재로드), URL에 파트 정보 전달
+    setTimeout(() => {
+      const notice = document.createElement('div');
+      notice.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;color:#fff;font-size:1.1rem;font-weight:700;flex-direction:column;gap:12px';
+      notice.innerHTML = `<div>✅ 데이터 업데이트 완료 — 페이지를 새로고침합니다...</div><div style="font-size:.85rem;opacity:.8">${dept} 탭으로 자동 이동</div>`;
+      document.body.appendChild(notice);
+      // 파트 이름을 URL hash로 전달해 새로고침 후 자동 이동
+      const url = new URL(window.location.href);
+      url.searchParams.set('dept', dept);
+      setTimeout(() => window.location.replace(url.toString()), 800);
+    }, 1200);
+
+  } catch(e) {
+    // Flask 서버가 없을 때 (http.server로 실행 중) 안내
+    setUploadStatus('⚠️ 업로드 서버에 연결할 수 없습니다. server.py로 실행 중인지 확인하세요.', 'var(--amber)');
+    spinner.style.display = 'none';
+    area.style.pointerEvents = '';
+  }
+}
+
+function setUploadStatus(msg, color) {
+  const el = document.getElementById('uploadStatus');
+  el.textContent = msg;
+  el.style.color = color || 'var(--text-muted)';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+/* ══════════════════════════════════════════════════
+   지출 계획 탭
+   ══════════════════════════════════════════════════ */
+
+// localStorage 키
+const PLAN_KEY = 'daejeon_budget_plans_v1';
+
+function loadPlans() {
+  try { return JSON.parse(localStorage.getItem(PLAN_KEY) || '[]'); } catch { return []; }
+}
+function savePlans(arr) {
+  localStorage.setItem(PLAN_KEY, JSON.stringify(arr));
+}
+
+// 비목별 연간예산·실적 잔여 계산 (재배분 포함)
+function getBudgetRemaining() {
+  const totalRealloc = SUPPLY_REALLOCATIONS.reduce((s, r) => s + r.amount, 0);
+  const drug  = DATA.summary['약품'];
+  const sup   = DATA.summary['소모품'];
+  const sto   = DATA.summary['저장품'];
+  return {
+    '약품':   { budget: drug.annual_budget, actual: drug.cumulative_actual, rem: drug.annual_budget - drug.cumulative_actual },
+    '소모품': { budget: sup.annual_budget,  actual: sup.cumulative_actual,  rem: sup.annual_budget  - sup.cumulative_actual  },
+    '저장품': { budget: sto.annual_budget,  actual: sto.cumulative_actual + totalRealloc, rem: sto.annual_budget - sto.cumulative_actual - totalRealloc },
+  };
+}
+
+// 계획 반영 후 가용 잔여금
+function getAvailableRem() {
+  const plans = loadPlans().filter(p => p.status !== 'done' && p.status !== 'cancelled');
+  const base  = getBudgetRemaining();
+  const result = {};
+  for (const cat of ['약품', '소모품', '저장품']) {
+    const planned = plans.filter(p => p.cat === cat).reduce((s, p) => s + p.amount, 0);
+    result[cat] = { ...base[cat], planned, avail: base[cat].rem - planned };
+  }
+  return result;
+}
+
+function addPlan() {
+  const date = document.getElementById('planDate').value;
+  const cat  = document.getElementById('planCat').value;
+  const item = document.getElementById('planItem').value.trim();
+  const amt  = parseInt(document.getElementById('planAmt').value) || 0;
+  const note = document.getElementById('planNote').value.trim();
+
+  if (!item)   { alert('항목명을 입력하세요.'); return; }
+  if (amt <= 0){ alert('금액을 입력하세요.'); return; }
+
+  const plans = loadPlans();
+  plans.push({
+    id: Date.now().toString(),
+    createdAt: new Date().toISOString().slice(0,10),
+    date: date || '-',
+    cat, item, amount: amt, note,
+    status: 'planned',  // planned | done | cancelled
+  });
+  savePlans(plans);
+
+  // 폼 초기화
+  document.getElementById('planItem').value = '';
+  document.getElementById('planAmt').value  = '';
+  document.getElementById('planNote').value = '';
+
+  renderPlan();
+}
+
+function setPlanStatus(id, status) {
+  const plans = loadPlans().map(p => p.id === id ? {...p, status} : p);
+  savePlans(plans);
+  renderPlan();
+}
+
+function deletePlan(id) {
+  if (!confirm('이 계획을 삭제하시겠습니까?')) return;
+  savePlans(loadPlans().filter(p => p.id !== id));
+  renderPlan();
+}
+
+function renderPlan() {
+  const avail = getAvailableRem();
+  const plans = loadPlans();
+
+  // 비목별 잔여 현황 카드
+  const catCards = ['약품', '소모품', '저장품'].map(cat => {
+    const a = avail[cat];
+    const sc = a.avail >= 0 ? (a.avail > 50e6 ? 'ok' : 'warn') : 'over';
+    const colorVar = sc === 'ok' ? 'var(--teal)' : sc === 'warn' ? 'var(--amber)' : 'var(--red)';
+    return `<div style="flex:1;min-width:180px;border:1px solid var(--border);border-radius:8px;padding:12px 14px;background:var(--surface2)">
+      <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:4px">${cat} 가용 잔여예산</div>
+      <div style="font-size:1.05rem;font-weight:700;color:${colorVar}">${a.avail>=0?'+':'-'}${fmt(Math.abs(a.avail))} 천원</div>
+      <div style="font-size:.7rem;color:var(--text-muted);margin-top:4px;line-height:1.6">
+        연간예산 ${fmt(a.budget)} · 실적 ${fmt(a.actual)}<br>
+        계획예정 <span style="color:var(--amber);font-weight:600">-${fmt(a.planned)}</span> 천원
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('planBudgetSummary').innerHTML =
+    `<div style="display:flex;gap:12px;flex-wrap:wrap;padding:0 4px 16px">${catCards}</div>`;
+
+  // 계획 목록
+  if (plans.length === 0) {
+    document.getElementById('planList').innerHTML =
+      `<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:.85rem">등록된 지출 계획이 없습니다.</div>`;
+    return;
+  }
+
+  const statusLabel = { planned: '계획', done: '완료', cancelled: '취소' };
+  const statusColor = { planned: 'var(--amber)', done: 'var(--teal)', cancelled: 'var(--text-muted)' };
+
+  const rows = [...plans].reverse().map(p => {
+    const avRow = avail[p.cat];
+    const isActive = p.status === 'planned';
+    const rowBg = p.status === 'done' ? 'color-mix(in srgb,var(--teal) 5%,transparent)'
+                : p.status === 'cancelled' ? 'color-mix(in srgb,var(--text-muted) 5%,transparent)' : '';
+    return `<tr style="background:${rowBg};opacity:${p.status!=='planned'?.65:1}">
+      <td style="text-align:center;font-size:.78rem">${p.date}</td>
+      <td style="text-align:center">
+        <span style="font-size:.72rem;font-weight:700;color:${p.cat==='약품'?'var(--navy)':p.cat==='소모품'?'var(--amber)':'var(--navy-mid)'};
+          border:1px solid currentColor;border-radius:3px;padding:0 4px">${p.cat}</span>
+      </td>
+      <td style="padding:8px 12px">${p.item}${p.note?`<span style="margin-left:6px;font-size:.72rem;color:var(--text-muted)">${p.note}</span>`:''}</td>
+      <td class="num" style="font-weight:600;color:var(--amber)">${fmt(p.amount)} 천원</td>
+      <td style="text-align:center">
+        <span style="font-size:.72rem;font-weight:700;color:${statusColor[p.status]}">${statusLabel[p.status]}</span>
+      </td>
+      <td style="text-align:center;white-space:nowrap">
+        ${isActive ? `<button onclick="setPlanStatus('${p.id}','done')" style="font-size:.72rem;padding:3px 8px;border:1px solid var(--teal);color:var(--teal);background:transparent;border-radius:4px;margin-right:4px">완료</button>
+        <button onclick="setPlanStatus('${p.id}','cancelled')" style="font-size:.72rem;padding:3px 8px;border:1px solid var(--text-muted);color:var(--text-muted);background:transparent;border-radius:4px;margin-right:4px">취소</button>` : ''}
+        <button onclick="deletePlan('${p.id}')" style="font-size:.72rem;padding:3px 8px;border:1px solid var(--red);color:var(--red);background:transparent;border-radius:4px">삭제</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('planList').innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th style="text-align:center">사용예정일</th>
+        <th style="text-align:center">비목</th>
+        <th style="text-align:left">항목 및 비고</th>
+        <th style="text-align:right">계획금액 (천원)</th>
+        <th style="text-align:center">상태</th>
+        <th style="text-align:center">관리</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr style="font-weight:700;border-top:2px solid var(--border)">
+        <td colspan="3">계획 합계 (진행중)</td>
+        <td class="num">${fmt(plans.filter(p=>p.status==='planned').reduce((s,p)=>s+p.amount,0))} 천원</td>
+        <td colspan="2"></td>
+      </tr></tfoot>
+    </table></div>`;
+}
+
+/* ── 탭 전환 ── */
+const _rendered = {};
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (!_rendered[name]) {
+    _rendered[name] = true;
+    if (name === 'drug')     renderDrug();
+    if (name === 'supplies') renderSupplies();
+  }
+  if (name === 'plan') renderPlan();
+}
+
+// 월별 예산·실적에서 월 클릭 → 해당 탭+월 서브탭으로 이동
+function goToMonthTab(cat, month) {
+  // 카테고리에 따라 약품/소모품·저장품 탭 결정
+  const tabName = cat === '약품' ? 'drug' : 'supplies';
+  const tabBtn = [...document.querySelectorAll('.tab-btn')]
+    .find(b => b.getAttribute('onclick') && b.getAttribute('onclick').includes(`'${tabName}'`));
+  if (tabBtn) switchTab(tabName, tabBtn);
+
+  // 서브탭 클릭 (렌더 후 약간 딜레이, 활성 탭 패널 안에서만 탐색)
+  setTimeout(() => {
+    const panel = document.getElementById('tab-' + tabName);
+    if (!panel) return;
+    const target = [...panel.querySelectorAll('.sub-tab-btn')]
+      .find(b => b.textContent.trim() === month);
+    if (target) target.click();
+  }, 50);
+}
+
+/* ── 파트 탭 전환 ── */
+function switchDept(name, btn) {
+  document.querySelectorAll('.dept-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('[id^="dept-"]').forEach(el => el.style.display = 'none');
+  const target = document.getElementById('dept-' + name);
+  if (target) target.style.display = '';
+}
+
+/* 버튼 없이 파트 이름으로 탭 전환 (업로드 후 자동 이동용) */
+function switchDeptByName(name) {
+  // 해당 이름의 dept-btn 찾기
+  const btn = Array.from(document.querySelectorAll('.dept-btn'))
+    .find(b => b.textContent.includes(name) || b.getAttribute('onclick')?.includes(`'${name}'`));
+  if (btn) {
+    switchDept(name, btn);
+    return true;
+  }
+  return false;  // 탭이 없음 — 데이터만 있고 탭은 아직 없는 상태
+}
+
+/* ── 테마 ── */
+function toggleTheme() {
+  const root = document.documentElement;
+  const cur  = root.getAttribute('data-theme') || 'light';
+  root.setAttribute('data-theme', cur === 'light' ? 'dark' : 'light');
+}
+
+/* ── 초기화 ── */
+renderSummary();
+renderMonthly();
+renderItems();
+renderExamples();
 </script>
+</body>
+</html>
