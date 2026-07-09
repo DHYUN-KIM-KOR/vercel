@@ -564,15 +564,15 @@ tbody tr:hover { background: var(--surface2); }
 
   <!-- 탭 -->
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('monthly',  this)">📅 월별 예산·실적</button>
+    <button class="tab-btn active" onclick="switchTab('chat',     this)">💬 예산 챗봇</button>
+    <button class="tab-btn"        onclick="switchTab('monthly',  this)">📅 월별 예산·실적</button>
     <button class="tab-btn"        onclick="switchTab('drug',     this)">🏭 약품</button>
     <button class="tab-btn"        onclick="switchTab('supplies', this)">💰 소모품·저장품</button>
     <button class="tab-btn"        onclick="switchTab('plan',     this)">📋 지출 계획</button>
-    <button class="tab-btn"        onclick="switchTab('chat',     this)">💬 예산 챗봇</button>
   </div>
 
   <!-- 월별 탭 -->
-  <div class="tab-panel active" id="tab-monthly">
+  <div class="tab-panel" id="tab-monthly">
     <div id="monthlyContent"></div>
   </div>
 
@@ -636,7 +636,7 @@ tbody tr:hover { background: var(--surface2); }
   </div>
 
   <!-- 챗봇 탭 -->
-  <div class="tab-panel" id="tab-chat">
+  <div class="tab-panel active" id="tab-chat">
     <div class="chat-wrap">
       <div class="api-bar">
         <div class="api-label">OpenAI API Key</div>
@@ -1799,24 +1799,41 @@ async function uploadActual(file) {
       `- 파일명: ${json.filename}\n` +
       `- 반영 월: ${(json.actual_months || []).join(', ')}\n` +
       `- 감지된 파트: **${dept}**\n\n` +
-      `데이터를 재생성하고 해당 파트 탭으로 이동합니다.`
+      (json.data ? `데이터를 갱신하고 해당 파트 탭으로 이동합니다.` : `데이터를 재생성하고 해당 파트 탭으로 이동합니다.`)
     );
 
-    // 2초 후 페이지 새로고침 (budget_data.js 재로드), URL에 파트 정보 전달
-    setTimeout(() => {
-      const notice = document.createElement('div');
-      notice.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;color:#fff;font-size:1.1rem;font-weight:700;flex-direction:column;gap:12px';
-      notice.innerHTML = `<div>✅ 데이터 업데이트 완료 — 페이지를 새로고침합니다...</div><div style="font-size:.85rem;opacity:.8">${dept} 탭으로 자동 이동</div>`;
-      document.body.appendChild(notice);
-      // 파트 이름을 URL hash로 전달해 새로고침 후 자동 이동
-      const url = new URL(window.location.href);
-      url.searchParams.set('dept', dept);
-      setTimeout(() => window.location.replace(url.toString()), 800);
-    }, 1200);
+    // Vercel 환경: 서버가 data를 JSON으로 반환하면 새로고침 없이 메모리 갱신
+    if (json.data) {
+      // BUDGET_DATA 인메모리 교체
+      Object.assign(DATA, json.data);
+      // 렌더 캐시 초기화 → 재렌더
+      Object.keys(_rendered).forEach(k => delete _rendered[k]);
+      // 상단 카드 갱신
+      renderSummary();
+      // 현재 활성 탭 재렌더
+      const activeTab = document.querySelector('.tab-panel.active')?.id?.replace('tab-', '');
+      if (activeTab === 'drug')     { _rendered.drug = true; renderDrug(); }
+      if (activeTab === 'supplies') { _rendered.supplies = true; renderSupplies(); }
+      if (activeTab === 'monthly')  renderMonthly();
+      // 파트 탭 이동
+      switchDeptByName(dept);
+      spinner.style.display = 'none';
+      area.style.pointerEvents = '';
+    } else {
+      // 로컬 Flask 서버: 페이지 새로고침으로 budget_data.js 재로드
+      setTimeout(() => {
+        const notice = document.createElement('div');
+        notice.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;color:#fff;font-size:1.1rem;font-weight:700;flex-direction:column;gap:12px';
+        notice.innerHTML = `<div>✅ 데이터 업데이트 완료 — 페이지를 새로고침합니다...</div><div style="font-size:.85rem;opacity:.8">${dept} 탭으로 자동 이동</div>`;
+        document.body.appendChild(notice);
+        const url = new URL(window.location.href);
+        url.searchParams.set('dept', dept);
+        setTimeout(() => window.location.replace(url.toString()), 800);
+      }, 1200);
+    }
 
   } catch(e) {
-    // Flask 서버가 없을 때 (http.server로 실행 중) 안내
-    setUploadStatus('⚠️ 업로드 서버에 연결할 수 없습니다. server.py로 실행 중인지 확인하세요.', 'var(--amber)');
+    setUploadStatus('⚠️ 실적 업로드는 로컬 환경(python server.py)에서만 지원됩니다. 현재 표시된 데이터는 최근 배포 기준입니다.', 'var(--amber)');
     spinner.style.display = 'none';
     area.style.pointerEvents = '';
   }
